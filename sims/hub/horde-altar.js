@@ -24,6 +24,7 @@ import {newShooter, SPEC as SH, stepShooter} from './enemies/shooter.kin.js';
 import {toWorld} from './enemies/altar-kit.js';
 
 /** Which horde machine plays each roster card on The Eight (main.js's HORDE_TAKES for this stage). */
+const MOTE_CAP = 110; // live skull motes the Altar spawners may feed (pours and portal bursts)
 export const EIGHT_TAKES = {skull: 'skip', puffer: 'puffer', worm: 'spinewyrm', scorpion: 'scorpion', spawner: 'ws3', quadruped: 'quadruped', shooter: 'shooter', spider: 'tithe', censer: 'thurible'};
 const CAP = {puffer: 8, scorpion: 4, ws3: 3, portal: 3, quadruped: 3, shooter: 4};
 // the Altar's waves: one new thing at a time, then pairs (every 18 s; the first at 6 s)
@@ -91,9 +92,12 @@ export function createAltarHorde(parent, {floorY = 0, run = 12, boss = null}) {
       add(id, Object.assign(newPortal(id0, [p[0] * 0.92, floorY, p[2] * 0.92], T, Math.atan2(-p[0], -p[2])), {pocket: k}));
     }
   }
+  // orbs per kill, on the study table's scale (a stray 1, a censer 1, a great 3)
+  const ORB_DROP = {puffer: 1, scorpion: 2, ws3: 3, portal: 3, quadruped: 2, shooter: 2};
   const die = (kind, e) => {
     e.alive = false;
     kills++;
+    inner.addOrbs([e.p[0], Math.max(floorY + 1, e.p[1]), e.p[2]], ORB_DROP[kind] || 1);
   };
 
   return {
@@ -151,7 +155,7 @@ export function createAltarHorde(parent, {floorY = 0, run = 12, boss = null}) {
       if (boss) {
         const ws = boss.weak();
         for (let i = 0; i < ws.length; i++) {
-          if (ws[i].open && segD(q, p, ws[i].p) < 1.3) {
+          if (ws[i].open && segD(q, p, ws[i].p) < (ws[i].r ?? 0.9) + 0.4) {
             boss.hit(i);
             return true;
           }
@@ -174,6 +178,8 @@ export function createAltarHorde(parent, {floorY = 0, run = 12, boss = null}) {
       }
       const near = (p, r) => on && Math.hypot(p[0] - pl[0], p[2] - pl[2]) < r && Math.abs(p[1] - pl[1]) < 2.5;
       const FLOOR = 70; // the hall's outer flat: walkers stay inside the walls
+      // skulls from WS-3 pours and portal bursts stop while the horde holds MOTE_CAP live motes (no pile-up in Wander)
+      let room = MOTE_CAP - inner.counts().motes - flying.length;
       for (const e of L.puffer) {
         if (!e.alive) continue;
         if (stepPuffer(e, pl, T, dt, floorY) === 'burst') {
@@ -195,7 +201,7 @@ export function createAltarHorde(parent, {floorY = 0, run = 12, boss = null}) {
         if (!e.alive) continue;
         stepWS3(e, T, dt, FLOOR - 8, (n) => {
           const at = toWorld(e.p, e.yaw, pourLocal(e));
-          for (let k = 0; k < n; k++) inner.addMote([at[0] + (k - n / 2) * 0.3, at[1], at[2]], pl);
+          for (let k = 0; k < n && room > 0; k++, room--) inner.addMote([at[0] + (k - n / 2) * 0.3, at[1], at[2]], pl);
         });
         if (!wsAlive(e)) die('ws3', e);
       }
@@ -204,9 +210,9 @@ export function createAltarHorde(parent, {floorY = 0, run = 12, boss = null}) {
         const r = stepPortal(e, T, dt, (lp, ld) => {
           const at = toWorld(e.p, e.yaw, lp);
           const d = toWorld([0, 0, 0], e.yaw, ld);
-          if (flying.length < 240) flying.push({p: at, v: d.map((x) => x * PT.fly.v), until: T + PT.fly.t});
+          if (room-- > 0) flying.push({p: at, v: d.map((x) => x * PT.fly.v), until: T + PT.fly.t});
         });
-        if (r === 'gone') kills++;
+        if (r === 'gone') die('portal', e); // closed by shooting its lit gems
       }
       for (const e of L.quadruped) {
         if (!e.alive) continue;

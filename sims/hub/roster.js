@@ -168,7 +168,7 @@ export const WEAK = {
   puffer: null,
   worm: 'A row of orbs along the belly, one per segment; they show as the body rolls.',
   scorpion: 'The stinger, but only while it recovers from a charge with its tail down.',
-  spawner: 'The crown mouth, always open: the priority kill.',
+  spawner: 'The crystals on its back (WS-3): 2, 3 or 4 by tier. The hull takes no damage: break every crystal.',
   quadruped: 'A spine orb that opens on the landing after a pounce.',
   shooter: 'The eye, open while it charges a shot.',
   portal: 'The lit gems on its rim: two at first, up to six.',

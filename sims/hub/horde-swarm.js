@@ -307,6 +307,10 @@ export function createHordeSwarm(parent, {R, floorY, run, waves = true}) {
       spawnAgent('mote', [...at], toward || [0, at[1], 0]);
       return true;
     },
+    /** A kill made by a wrapping horde (horde-altar.js) drops orbs here like any other. */
+    addOrbs(p, n) {
+      dropOrbs(p, n);
+    },
     /** What a shooter can aim at: the censers and the swarm, as live references. */
     targets: () => {
       // a wyrm's live segments, scored like the study's bot does (distance x 0.6)
