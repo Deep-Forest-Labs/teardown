@@ -457,7 +457,7 @@ function infoFor(c) {
       <div class="info-eyebrow">Layer ${b.layer} · ${b.sin} · teaches ${b.move}</div>
       <h1>${b.name}</h1>
       <p>${b.concept}</p>
-      <p class="info-small">Prince: <a href="#${b.prince.id}">${b.prince.name}</a>. Elites: ${b.elites.map((e) => `<a href="#${e.id}">${e.name}</a>`).join(', ')}. ${b.metric ? 'Blue: see-through one-way bands. Gold: boss-round pads (proposal). Walls are ghosted.' : 'Orange pads launch the player, yellow lifts carry it.'}</p>
+      <p class="info-small">Prince: <a href="#${b.prince.id}">${b.prince.name}</a>. Elites: ${b.elites.map((e) => `<a href="#${e.id}">${e.name}</a>`).join(', ')}. ${b.metric ? 'Blue: see-through one-way bands. Gold: boss-round pads, cycling through the boss phases. Walls are ghosted.' : 'Orange pads launch the player, yellow lifts carry it.'}</p>
       ${TEARDOWNS[b.id] ? `<p class="info-small"><a class="btn" href="#${b.id}-teardown">Open the teardown</a></p>` : ''}
       ${filmFor(c.id)}`;
   }

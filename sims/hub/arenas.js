@@ -99,8 +99,8 @@ export const ARENAS = {
       const e = outline(m, '#f2d34a');
       const cx = p.r * Math.cos((p.theta * Math.PI) / 180);
       const cz = -p.r * Math.sin((p.theta * Math.PI) / 180);
-      tag(add(new THREE.BoxGeometry(2, p.top - SLAB, 2), see(LEG.lift, 0.06), [cx, (p.top - SLAB) / 2, cz], [0, (p.theta * Math.PI) / 180, 0], false), 'nocollide');
-      return {m, e, top: p.top};
+      const col = tag(add(new THREE.BoxGeometry(2, p.top - SLAB, 2).translate(0, (p.top - SLAB) / 2, 0), see(LEG.lift, 0.06), [cx, 0, cz], [0, (p.theta * Math.PI) / 180, 0], false), 'nocollide');
+      return {m, e, col, top: p.top, base: p.top - SLAB, rise: p.rise, y: 0};
     });
     // portal rings: 16 at 40 m and 16 at 66 m, centres at 33 m
     for (const ring of PORTALS) for (const [x, y, z] of around(ring.n, ring.r, ring.y, Math.PI / ring.n)) {
@@ -149,7 +149,17 @@ export const ARENAS = {
           pivot.rotation.z = Math.cos(t * 0.7 + a * 3) * 0.12 - Math.cos(a) * 0.18;
         }
         for (const [i, e] of eyes.entries()) e.material.emissiveIntensity = 0.6 + 0.35 * Math.sin(t * 2.4 + i);
-        for (const p of pads) p.e.material.opacity = 0.65 + 0.3 * Math.sin(t * 1.6 + p.top);
+        // the boss round on a loop: health runs 1 -> 0 over 18 s, pads rise as it passes each pad's mark
+        const health = 1 - ((t % 21) / 18);
+        for (const p of pads) {
+          const want = health <= p.rise && health > 0 ? 0 : -(p.base + 1);
+          p.y += (want - p.y) * 0.06;
+          p.m.position.y = p.base + p.y;
+          p.e.position.y = p.base + p.y;
+          p.col.scale.y = Math.max(0.001, (p.base + p.y) / p.base);
+          p.m.visible = p.e.visible = p.col.visible = p.base + p.y > -0.5;
+          p.e.material.opacity = 0.65 + 0.3 * Math.sin(t * 1.6 + p.top);
+        }
         boss.position.y = Math.sin(t * 0.6) * 0.25;
       },
       boss,

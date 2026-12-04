@@ -199,3 +199,5 @@ dialog.export button { font: 500 11px var(--mono); letter-spacing: .06em; text-t
 .sheet-gallery img { width: 100%; height: auto; display: block; border-radius: 3px; background: #0d0c11 }
 .sheet-log { list-style: none; padding: 0 }
 @media (max-width: 760px) { .sheet { padding: 16px 16px 48px } .sheet-head h1 { font-size: 32px } }
+.sheet-strips .sheet-gallery { grid-template-columns: minmax(0, 1fr); margin-bottom: 12px }
+.sheet-strips img { background: #f4f2ef }

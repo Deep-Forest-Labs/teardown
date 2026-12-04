@@ -119,10 +119,11 @@ const wallQuad = ([a, b]) => {
   return [a, b, [b[0] + ox, b[1] + oy], [a[0] + ox, a[1] + oy]];
 };
 
-/** Boss-round pads: new, from docs/planning/altar-arena-kit.md section 4. Needs Rob's sign-off. */
+/** Boss-round pads (approved by Ops 2026-12-04). rise: boss health at which the pad rises in (1 = boss appears). */
 export const BOSS_PADS = [
-  ...[45, 135, 225, 315].map((d) => ({tier: 'Crown', top: 21, r: 24, theta: d, size: 6})),
-  ...[0, 90, 180, 270].map((d) => ({tier: 'Spire', top: 27, r: 16, theta: d, size: 6})),
+  ...[45, 225].map((d) => ({tier: 'Crown', top: 21, r: 24, theta: d, size: 6, rise: 1})),
+  ...[135, 315].map((d) => ({tier: 'Crown', top: 21, r: 24, theta: d, size: 6, rise: 0.67})),
+  ...[0, 90, 180, 270].map((d) => ({tier: 'Spire', top: 27, r: 16, theta: d, size: 6, rise: 0.34})),
 ];
 
 /** The Altar boss on The Eight (Ops, 2026-12-04): stationary pattern shooter on the Leviathan body. */

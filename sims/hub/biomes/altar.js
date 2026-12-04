@@ -5,7 +5,7 @@ const SLUMBER = 'https://github.com/Deep-Forest-Labs/dfl-slumber/blob';
 
 export const ALTAR = {
   id: 'altar',
-  status: 'Layout picked, boss placed, pads need Rob',
+  status: 'Layout picked, boss placed, boss pads approved',
   updated: '2026-12-04',
   layout: {
     name: 'The Eight',
@@ -27,8 +27,8 @@ export const ALTAR = {
     ['Pockets', '0', 'Four 40 m octagons on the diagonals, centres 74 m out', 'Through the mouth; the far rim is a fall', 'No'],
     ['Low band', '7.5', 'North and south, 26 to 36 m', 'Double jump from the floor (ledge 8.26 m)', 'Yes, one-way'],
     ['High band', '15', 'East and west, 32 to 50 m', 'Double jump from a low band (7.5 m up)', 'Yes, one-way'],
-    ['Crown pads (boss round)', '21', 'Four 6 x 6 m, diagonals, 24 m out', 'From the high band, 6 m up', 'Yes, one-way'],
-    ['Spire pads (boss round)', '27', 'Four 6 x 6 m, cardinals, 16 m out', 'From a crown pad, 6 m up', 'Yes, one-way'],
+    ['Crown pads (boss round)', '21', 'Four 6 x 6 m, diagonals, 24 m out. Two at the start, two at 67%', 'From the high band, 6 m up', 'Yes, one-way'],
+    ['Spire pads (boss round)', '27', 'Four 6 x 6 m, cardinals, 16 m out. All at 34%', 'From a crown pad, 6 m up', 'Yes, one-way'],
   ],
   platforms:
     'Every platform you can stand on above the floor is drawn see-through: the bands, the boss-round pads, and any later ledge. A player jumps up through it from below and shoots through it both ways. In Unity they sit on the OneWayPlatform layer, never WorldBoth. The art reads as grate, lattice, ribs or glass with lit edges, so a tier still reads under the pixel filter.',
@@ -50,7 +50,14 @@ export const ALTAR = {
       ['Spire pads, 27 m', 'Every eye, and the most exposed spot to the patterns'],
     ],
     pads:
-      'The reason to climb. Two tiers that exist only on the boss round rise in while the mega portal opens and sink when the boss dies. Off the boss round they sit below the floor. Proposal from the arena-kit thread; the driver and the collision bake are Rob\'s call (nearest piece: MovingFloor).',
+      'The reason to climb. Two tiers that exist only on the boss round rise in through the fight, a few at a time, and sink when the boss dies. Off the boss round they sit below the floor. Approved by Ops on 2026-12-04. Nearest existing piece in Unity: MovingFloor, driven by the boss phase; the collision bake must cover the raised positions.',
+    // when, what rises
+    phases: [
+      ['Boss appears', 'Two crown pads, NE and SW (21 m)'],
+      ['Boss at 67% health', 'The other two crown pads, NW and SE (21 m)'],
+      ['Boss at 34% health', 'All four spire pads (27 m), the full view of the eyes'],
+      ['Boss dies', 'All eight sink back below the floor'],
+    ],
   },
   // [src, caption]
   art: {
@@ -69,15 +76,33 @@ export const ALTAR = {
       ['enemy-rig-passes-round4.jpg', 'Round 4 rig passes: spider, swarm tiers I to IV, wandering spawner. Painted from the Unity rigs, horns grown from the skull.'],
       ['swarm-t3-turnaround-horns.jpg', 'Swarm tier III turnaround, horn passes v2 and v3 (v3 picked: horns in the skull\'s own plating).'],
     ],
-    enemiesNote: 'Final front, right, left and back views for every Altar enemy are in progress on the Tripo canvas, with multi-part enemies split into parts (centipede segments, boss tentacles apart from the body). They land here when done.',
+    enemiesNote: 'Earlier passes, kept for the record.',
+    viewsNote: 'Final front, right, left and back views from the Tripo canvas, in the spider and skull theme. Whole creatures only for now. Still to come: the puffer skull, both spawner tiers with separate crystals, the Bonepede II worm in parts (segments, orbs, legs), the quadruped, and the boss in parts (skull and mantle, eyes, iris plates, rim grips, idle tentacles).',
+    sheets: [
+      ['fv-sheet-1-swarm-spider-portal.jpg', 'Contact sheet 1: swarm tiers I to III, disc spider, portal.'],
+      ['fv-sheet-2-censer-scorpion-leviathan-shooter.jpg', 'Contact sheet 2: censer, scorpion, Leviathan, shooter.'],
+    ],
+    views: [
+      ['fv-swarm-t1-front-right-left-back.jpg', 'Swarm skull, tier I: front, right, left, back.'],
+      ['fv-swarm-t2-front-right-left-back.jpg', 'Swarm skull, tier II: front, right, left, back.'],
+      ['fv-swarm-t3-front-right-left-back.jpg', 'Swarm skull, tier III: front, right, left, back.'],
+      ['fv-spider-front-right-left-back.jpg', 'Disc spider: front, right, left, back.'],
+      ['fv-portal-front-right-left-back.jpg', 'Portal spawner: front, right, left, back.'],
+      ['fv-censer-front-right-left-back.jpg', 'Censer: front, right, left, back.'],
+      ['fv-scorpion-front-right-left-back.jpg', 'Scorpion: front, right, left, back.'],
+      ['fv-shooter-front-right-left-back.jpg', 'Shooter: front, right, left, back.'],
+      ['fv-leviathan-front-right-left-back.jpg', 'Leviathan, the boss body: front, right, left, back.'],
+    ],
   },
   open: [
-    'Boss-round pads: Rob to sign off the tiers, the rise driver and the collision bake.',
+    'Which crown pair rises first: the sheet assumes NE and SW, then NW and SE.',
     'The disc spider "circles the rim". The Eight has no rim: give it the terrace edges or the pocket rims.',
     'Censer blood pools on a see-through band: decide whether pools sit on bands or only on solid floor.',
     'Kit art for bands and pads: pick grate, lattice, ribs or glass, and the edge light colour.',
   ],
   log: [
+    ['2026-12-04', 'Final four-view strips for nine Altar enemies added from the Tripo canvas.'],
+    ['2026-12-04', 'Boss pads approved by Ops. They rise in phases: two crown pads at the start, two more at 67%, the spire pads at 34%.'],
     ['2026-12-04', 'Section started. The Altar moves from the disc to The Eight. Boss placed at the centre, pads proposed.'],
   ],
 };

@@ -122,7 +122,7 @@ export function sheetHtml(b, t) {
       <h2 id="s-layout">Layout: ${esc(t.layout.name)}</h2>
       <p>${esc(t.layout.by)}'s whitebox, ${esc(t.layout.where)}. ${esc(t.layout.picked)}</p>
       <div class="sheet-figs">
-        <figure>${planSvg()}<figcaption>Plan, north up. Hatched blue: one-way bands. Hatched gold: boss-round pads (proposal). Red dashes: pocket rims that are a fall. Teal rings: portal spawns.</figcaption></figure>
+        <figure>${planSvg()}<figcaption>Plan, north up. Hatched blue: one-way bands. Hatched gold: boss-round pads, rising through the fight. Red dashes: pocket rims that are a fall. Teal rings: portal spawns.</figcaption></figure>
         <figure>${sectionSvg()}<figcaption>Section from the centre to the north-east pocket, heights to scale. Red dashes: sight lines to the eyes from a spire pad and from the high band.</figcaption></figure>
       </div>
       ${table(['Surface', 'Top (m)', 'Where', 'Getting up', 'See-through'], t.tiers)}
@@ -139,8 +139,9 @@ export function sheetHtml(b, t) {
       <dl class="spec sheet-spec">${t.boss.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       <h3>Who sees the eyes</h3>
       ${table(['Standing on', 'Sees'], t.boss.sight)}
-      <h3>Boss-round pads <span class="chip chip-draft">Needs Rob</span></h3>
+      <h3>Boss-round pads <span class="chip chip-game">Approved</span></h3>
       <p>${esc(t.boss.pads)}</p>
+      ${t.boss.phases ? table(['Fight moment', 'Pads that rise'], t.boss.phases) : ''}
     </section>
 
     <section class="sheet-sec" aria-labelledby="s-art">
@@ -148,7 +149,11 @@ export function sheetHtml(b, t) {
       <h3>Arena kit and whitebox</h3>
       <p class="info-small">${esc(t.art.arenaNote)}</p>
       ${figs(t.id, t.art.arena)}
-      <h3>Enemies</h3>
+      ${t.art.views ? `<h3>Enemies: final views</h3>
+      <p class="info-small">${esc(t.art.viewsNote)}</p>
+      <div class="sheet-strips">${figs(t.id, t.art.views)}</div>
+      ${figs(t.id, t.art.sheets)}` : ''}
+      <h3>Enemies: earlier passes</h3>
       <p class="info-small">${esc(t.art.enemiesNote)}</p>
       ${figs(t.id, t.art.enemies)}
     </section>
