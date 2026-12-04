@@ -18,11 +18,13 @@ const rad = (d) => (d * Math.PI) / 180;
 export const SPEC = {
   // the player's jump on The Eight (Rob's numbers): a plain jump clears a 2.26 m ledge, a double jump peaks at 7.8 m
   jump: {plain: 2.26, peak: 7.8, run: 12, gravity: 18},
-  // the mantle's profile [radius, height]: a bell, underside 8, widest 10 low on the rim (about 9.6), crown 18 (the
-  // arena's placeholder lathe is widest at 11; a straight side there read as a barrel in review)
-  mantle: [[0.01, 8], [6.5, 7.6], [9.5, 8.3], [10, 9.6], [9.7, 11], [8.9, 12.6], [7.6, 14.2], [5.9, 15.7], [3.8, 17], [1.8, 17.75], [0.01, 18]],
+  // the mantle's profile [radius, height]: a jellyfish bell, underside 8, widest 10 low on the rim (about 9.6), a
+  // shoulder ring about 6.5 m out at 16.5 where the eyes sit, crown 18 (the arena's placeholder lathe is widest at 11;
+  // a straight side there read as a barrel in review)
+  mantle: [[0.01, 8], [6.5, 7.6], [9.5, 8.3], [10, 9.6], [9.7, 11], [9, 12.8], [8, 14.6], [6.9, 16], [5, 17.2], [2.6, 17.8], [0.01, 18]],
   arm: {n: 8, links: 11, linkL: 0.55, rootR: 6.5, r0: 0.75, r1: 0.22, splay: 0.42},
   skull: {r: 3.3, c: [0, 10.2, 8.3]},
+  eyeR: 0.75, // an eye's weak-point radius
   portal: {y: 36, r: 13, blocks: 18},
   arriveFrom: 30, // m above its hover it comes out of the portal
   death: [2.75, 2.95],
@@ -80,11 +82,12 @@ export function model(s, t) {
   const L = (p) => [p[0] * sc, BOSS.underside + (p[1] - BOSS.underside) * sc + dy, p[2] * sc];
   out.boss = {present, dy, sc, alive, centre: L([0, 13, 0])};
   if (present) {
-    // plates on the mantle: rows of overlapping scales, each on the surface facing out
-    for (let row = 0; row < 9; row++) {
-      const y = 8.7 + row * 1.05;
+    // plates on the mantle: four rows of big overlapping scales, each on the surface facing out (few and large, so
+    // the bell reads, not rows of bricks)
+    for (let row = 0; row < 4; row++) {
+      const y = 9 + row * 1.8;
       const r = mantleR(y);
-      const n = Math.max(5, Math.round((TAU * r) / 2.1));
+      const n = Math.max(6, Math.round((TAU * r) / 4.4));
       const dr = (mantleR(y + 0.2) - mantleR(y - 0.2)) / 0.4; // slope dr/dy
       for (let k = 0; k < n; k++) {
         const a = ((k + (row % 2) * 0.5) / n) * TAU;
@@ -92,7 +95,7 @@ export function model(s, t) {
         const nrm = v.norm([dir[0], -dr, dir[2]]);
         const p = L(v.add(v.mul(dir, r + 0.12), [0, y, 0]));
         const w = ((TAU * r) / n) * 1.12 * sc;
-        out.slabs.push({k: row % 3 === 2 ? 'plateB' : 'plate', p, up: nrm, fwd: [0, 1, 0], s: [w, 0.32 * sc, 1.5 * sc]});
+        out.slabs.push({k: row % 3 === 2 ? 'plateB' : 'plate', p, up: nrm, fwd: [0, 1, 0], s: [w, 0.42 * sc, 2.3 * sc]});
       }
     }
     // the bone ridge down the back and the crown spike
@@ -108,9 +111,9 @@ export function model(s, t) {
       const a = ((k + 0.5) / BOSS.eyes) * TAU;
       const dir = [Math.cos(a), 0, Math.sin(a)];
       const c = L(v.add(v.mul(dir, BOSS.eyeR), [0, BOSS.eyeY, 0]));
-      out.slabs.push({k: 'socket', p: L(v.add(v.mul(dir, BOSS.eyeR - 0.3), [0, BOSS.eyeY - 0.2, 0])), up: v.norm([dir[0], 1.2, dir[2]]), fwd: dir, s: [2.6 * sc, 0.6 * sc, 2.2 * sc]});
-      out.slabs.push({k: 'bone', p: L(v.add(v.mul(dir, BOSS.eyeR - 1.1), [0, BOSS.eyeY + 0.55, 0])), up: v.norm([dir[0], 2, dir[2]]), fwd: dir, s: [2.4 * sc, 0.35 * sc, 0.6 * sc]}); // brow
-      out.weak.push({id: `eye${k}`, p: c, open: open * alive, r: 1.1});
+      out.slabs.push({k: 'socket', p: L(v.add(v.mul(dir, BOSS.eyeR - 0.25), [0, BOSS.eyeY - 0.15, 0])), up: v.norm([dir[0], 1.2, dir[2]]), fwd: dir, s: [1.7 * sc, 0.45 * sc, 1.5 * sc]});
+      out.slabs.push({k: 'bone', p: L(v.add(v.mul(dir, BOSS.eyeR - 0.8), [0, BOSS.eyeY + 0.45, 0])), up: v.norm([dir[0], 2, dir[2]]), fwd: dir, s: [1.7 * sc, 0.3 * sc, 0.45 * sc]}); // brow
+      out.weak.push({id: `eye${k}`, p: c, open: open * alive, r: SPEC.eyeR});
     }
     // the skull at the front (+z): bone ball, sockets, cheek horns, a hinged jaw, a row of teeth
     const S = SPEC.skull;

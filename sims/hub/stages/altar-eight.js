@@ -13,7 +13,7 @@ import {mat} from '../fights.js';
 import {createAltarHorde, EIGHT_TAKES} from '../horde-altar.js';
 import {createWeakpoints} from '../../dfl-kit/weakpoint.js';
 import {glbSkin} from '../glb.js';
-import {checks, model, SPEC, STATES} from './altar-eight.kin.js';
+import {model, SPEC, STATES} from './altar-eight.kin.js';
 import {createRig} from './rig.js';
 
 const V3 = THREE.Vector3;
@@ -22,16 +22,8 @@ const TAU = Math.PI * 2;
 const JUMP = {jump: SPEC.jump.plain, doubleJump: SPEC.jump.peak - SPEC.jump.plain};
 
 export function altarEightStage(g) {
-  const arena = ARENAS.altar(g);
-  // retire the arena's placeholder boss and its static pads (and their edge lines and ghost columns): this stage
-  // draws the boss and moves the pads
-  g.remove(arena.boss);
-  const padY = new Set(BOSS_PADS.map((p) => +(p.top - SLAB).toFixed(3)));
-  for (const o of [...g.children]) {
-    const atPad = padY.has(+o.position.y.toFixed(3)) && (o.isLineSegments || o.userData.tag === 'oneway');
-    const column = o.isMesh && o.userData.tag === 'nocollide' && o.geometry?.type === 'BoxGeometry' && o.geometry.parameters.width === 2;
-    if (atPad || column) g.remove(o);
-  }
+  // the arena without its placeholder boss and static boss-round pads: this stage draws the boss and moves the pads
+  const arena = ARENAS.altar(g, {boss: false, pads: false});
   const L = eightLayout();
   const mats = {
     plate: mat('#7b3427'),
@@ -83,7 +75,7 @@ export function altarEightStage(g) {
   const rig = createRig(rigGroup, mats, 1400);
   rigGroup.traverse((o) => (o.userData.tag = 'nocollide'));
   const before = new Set(g.children);
-  const weak = createWeakpoints(g, 8, 1.1);
+  const weak = createWeakpoints(g, 8, SPEC.eyeR);
   const weakMeshes = g.children.filter((c) => !before.has(c));
   for (const c of weakMeshes) {
     c.userData.keepVisible = true;
@@ -122,7 +114,6 @@ export function altarEightStage(g) {
     killY: -25,
     cam: arena.cam,
     spots: () => arena.spots,
-    checks: (s, t) => checks(s, t),
     subsystems,
     hordeTakes: EIGHT_TAKES,
     createHorde: (parent, o) => createAltarHorde(parent, {...o, boss: bossHook}),
@@ -182,9 +173,9 @@ export function altarEightStage(g) {
         });
         weak.commit();
       }
-      // the pattern: ring volleys in phase 1, a two-armed spiral in phase 2 (the boss shoots in every mode; the
-      // bolts only hurt a player who is in)
-      if (!last.boss.present || last.info.alive < 1 || s < 1) return;
+      // the pattern: ring volleys in phase 1, a two-armed spiral in phase 2; only in the fight (Hunt or Phases),
+      // not while the player wanders
+      if (!ctx.hunt || !last.boss.present || last.info.alive < 1 || s < 1) return;
       const y = 11 + last.boss.dy;
       if (s < 2) {
         if (ctx.ringTimer(2.5)) {
