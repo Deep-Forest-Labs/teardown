@@ -24,6 +24,12 @@ const shots = list.split(';').map((x) => x.trim()).filter(Boolean).map((x) => {
 const {chromium} = playwright();
 const browser = await chromium.launch({executablePath: CHROMIUM, args: CHROMIUM_ARGS});
 const page = await browser.newPage({viewport: {width: W, height: H}});
+// the right drawer (teardown sheet) takes a grid row on a narrow viewport even in thumb mode: hide it before the page lays out
+await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+  const st = document.createElement('style');
+  st.textContent = 'body.thumb-mode .rdrawer{display:none!important}';
+  document.head.append(st);
+}));
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 const tmp = fs.mkdtempSync(path.join(path.dirname(out), 'review-'));

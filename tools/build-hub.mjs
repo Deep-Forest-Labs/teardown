@@ -49,6 +49,12 @@ for (const d of fs.readdirSync(BIOME_IMG, {withFileTypes: true}).filter((e) => e
   fs.mkdirSync(path.join(OUT, 'biomes', d.name), {recursive: true});
   for (const f of fs.readdirSync(path.join(BIOME_IMG, d.name))) fs.copyFileSync(path.join(BIOME_IMG, d.name, f), path.join(OUT, 'biomes', d.name, f));
 }
+// enemy GLBs (glb.js): sims/hub/models/<id>.glb -> hub/models/, listed in models/index.json; none: an empty list
+const MODELS = path.join(ROOT, 'sims/hub/models');
+fs.mkdirSync(path.join(OUT, 'models'), {recursive: true});
+const glbs = fs.existsSync(MODELS) ? fs.readdirSync(MODELS).filter((f) => f.endsWith('.glb')) : [];
+for (const f of glbs) fs.copyFileSync(path.join(MODELS, f), path.join(OUT, 'models', f));
+fs.writeFileSync(path.join(OUT, 'models', 'index.json'), JSON.stringify(glbs.map((f) => f.replace(/\.glb$/, ''))));
 for (const p of ['bonepede2-live', 'gilded-live', 'bonepede-live', ...FILMS.map((f) => f.page.replace('.html', ''))]) {
   const src = path.join(DIST, `${p}.html`);
   if (!fs.existsSync(src)) throw new Error(`missing ${src}: run node sims/build.mjs ${p}`);
