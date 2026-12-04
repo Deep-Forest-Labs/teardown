@@ -8,8 +8,20 @@
 //   jaw          a node named `jaw` or ending `_Jaw` (any case)       -> turns open on the enemy's tell or attack
 // The model is fitted to the procedural body's height, standing on its root (feet at y 0), facing +z.
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
+
+// GLTFLoader and SkeletonUtils live in hub/gltf-loader.js (gltf-entry.js), fetched only once a model is listed
+// the page's own classes for the scene graph, so loaded meshes, bones and materials are this page's THREE; the loader
+// file bundles its own copy of everything else (it is only fetched when a model is listed)
+const LOADER_THREE = {Object3D: THREE.Object3D, Group: THREE.Group, Mesh: THREE.Mesh, SkinnedMesh: THREE.SkinnedMesh, Bone: THREE.Bone, Skeleton: THREE.Skeleton, BufferGeometry: THREE.BufferGeometry, BufferAttribute: THREE.BufferAttribute, Material: THREE.Material, MeshStandardMaterial: THREE.MeshStandardMaterial, MeshBasicMaterial: THREE.MeshBasicMaterial, Texture: THREE.Texture, Color: THREE.Color, Vector3: THREE.Vector3, Quaternion: THREE.Quaternion, Matrix4: THREE.Matrix4, Box3: THREE.Box3};
+let addonsP = null;
+const addons = () => {
+  if (!addonsP) {
+    globalThis.__HUB_THREE = LOADER_THREE;
+    const url = new URL('gltf-loader.js', location.href).href;
+    addonsP = import(/* external */ url);
+  }
+  return addonsP;
+};
 
 const WEAK_NAME = /^(eye_|crystal_|wp_|orb_|gem_)/i;
 const JAW_NAME = /(^jaw$|_jaw$)/i;
@@ -34,10 +46,10 @@ export function modelIndex() {
   return index;
 }
 
-/** The scene of models/<id>.glb, or null. Loaded once per page. */
+/** {scene, cloneSkinned} for models/<id>.glb, or null. Loaded once per page. */
 export function loadModel(id) {
   if (!cache.has(id)) {
-    cache.set(id, modelIndex().then((s) => (s.has(id) ? new GLTFLoader().loadAsync(`${base()}${id}.glb`).then((g) => g.scene) : null)).catch(() => null));
+    cache.set(id, modelIndex().then((s) => (s.has(id) ? addons().then(({GLTFLoader, cloneSkinned}) => new GLTFLoader().loadAsync(`${base()}${id}.glb`).then((g) => ({scene: g.scene, cloneSkinned}))) : null)).catch(() => null));
   }
   return cache.get(id);
 }
@@ -56,9 +68,9 @@ export function bindNames(names) {
  */
 export function glbSkin(id, holder, body, {height = 2} = {}) {
   const S = {ready: false, weak: [], jaw: null, jaw0: 0};
-  loadModel(id).then((scene) => {
-    if (!scene) return;
-    const m = cloneSkinned(scene);
+  loadModel(id).then((got) => {
+    if (!got) return;
+    const m = got.cloneSkinned(got.scene);
     const box = new THREE.Box3().setFromObject(m);
     const size = box.getSize(new THREE.Vector3());
     const k = size.y > 1e-6 ? height / size.y : 1;

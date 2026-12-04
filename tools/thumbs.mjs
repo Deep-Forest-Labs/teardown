@@ -14,6 +14,12 @@ fs.mkdirSync(OUT, {recursive: true});
 const {chromium} = playwright();
 const browser = await chromium.launch({executablePath: CHROMIUM, args: CHROMIUM_ARGS});
 const page = await browser.newPage({viewport: {width: 480, height: 300}});
+// the right drawer (teardown sheet) takes a grid row on a narrow viewport even in thumb mode: hide it before the page lays out
+await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+  const st = document.createElement('style');
+  st.textContent = 'body.thumb-mode .rdrawer{display:none!important}';
+  document.head.append(st);
+}));
 
 const FILMS = {'proto-bonepede2': ['bonepede2-film', 6.2], 'proto-gilded': ['gilded-film', 5.6], 'proto-bonepede': ['bonepede-film', 10.6]};
 for (const f of FILM_LIST) FILMS[f.id] = [f.page.replace('.html', ''), f.t];

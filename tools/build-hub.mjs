@@ -49,6 +49,14 @@ for (const d of fs.readdirSync(BIOME_IMG, {withFileTypes: true}).filter((e) => e
   fs.mkdirSync(path.join(OUT, 'biomes', d.name), {recursive: true});
   for (const f of fs.readdirSync(path.join(BIOME_IMG, d.name))) fs.copyFileSync(path.join(BIOME_IMG, d.name, f), path.join(OUT, 'biomes', d.name, f));
 }
+// the GLB loader (glb.js imports it only when models/index.json lists a model): its own three, with the page's
+// scene-graph classes laid over it
+const shim = {name: 'page-three', setup(b) {
+  b.onResolve({filter: /^three$/}, () => ({path: 'three', namespace: 'page-three'}));
+  const real = JSON.stringify(path.join(ROOT, 'node_modules/three/build/three.module.js'));
+  b.onLoad({filter: /.*/, namespace: 'page-three'}, () => ({contents: `module.exports = Object.assign({}, require(${real}), globalThis.__HUB_THREE || {});`, loader: 'js', resolveDir: ROOT}));
+}};
+await esbuild.build({entryPoints: [path.join(ROOT, 'sims/hub/gltf-entry.js')], bundle: true, nodePaths: [path.join(ROOT, 'node_modules')], format: 'esm', minify: true, target: 'es2022', legalComments: 'none', logLevel: 'warning', plugins: [shim], outfile: path.join(OUT, 'gltf-loader.js')});
 // enemy GLBs (glb.js): sims/hub/models/<id>.glb -> hub/models/, listed in models/index.json; none: an empty list
 const MODELS = path.join(ROOT, 'sims/hub/models');
 fs.mkdirSync(path.join(OUT, 'models'), {recursive: true});
