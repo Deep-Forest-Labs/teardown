@@ -15,7 +15,7 @@ const sm = (u) => {
   return x * x * x * (x * (x * 6 - 15) + 10);
 };
 
-function build(scene) {
+export function build(scene) {
   const mat = materials();
   const root = new THREE.Group();
   scene.add(root);
