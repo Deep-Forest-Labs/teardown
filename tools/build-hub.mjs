@@ -43,6 +43,12 @@ ${js}
 `;
 fs.writeFileSync(path.join(OUT, 'index.html'), page);
 fs.writeFileSync(path.join(OUT, 'index.local.html'), `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n</head>\n<body>\n${page}</body>\n</html>\n`);
+// teardown sheet images: sims/hub/biomes/<id>/*.jpg -> hub/biomes/<id>/
+const BIOME_IMG = path.join(ROOT, 'sims/hub/biomes');
+for (const d of fs.readdirSync(BIOME_IMG, {withFileTypes: true}).filter((e) => e.isDirectory())) {
+  fs.mkdirSync(path.join(OUT, 'biomes', d.name), {recursive: true});
+  for (const f of fs.readdirSync(path.join(BIOME_IMG, d.name))) fs.copyFileSync(path.join(BIOME_IMG, d.name, f), path.join(OUT, 'biomes', d.name, f));
+}
 for (const p of ['bonepede2-live', 'gilded-live', 'bonepede-live', ...FILMS.map((f) => f.page.replace('.html', ''))]) {
   const src = path.join(DIST, `${p}.html`);
   if (!fs.existsSync(src)) throw new Error(`missing ${src}: run node sims/build.mjs ${p}`);

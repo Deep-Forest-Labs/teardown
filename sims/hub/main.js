@@ -18,18 +18,21 @@ import {latestOf, parseId, versionsOf} from './versions.js';
 
 import {PRINCE_FIGHT_SECONDS, spotFor, WAVES} from './waves.js';
 import {buildDesign, DEFAULT_SCALE} from './design.js';
+import {TEARDOWNS} from './biomes/index.js';
+import {sheetHtml} from './biomes/sheet.js';
 
 const q = new URLSearchParams(location.search);
 const THUMB = q.get('thumb');
 const THUMB_T = Number(q.get('t') ?? 3);
-const CARDS = allCards();
+const teardownCard = (b) => ({id: `${b.id}-teardown`, name: 'Teardown: layout, boss, art', role: TEARDOWNS[b.id].status, kind: 'teardown', biome: b, thumb: `biomes/${b.id}/${TEARDOWNS[b.id].art.arena[0][0]}`});
+const CARDS = [...allCards(), ...BIOMES.filter((b) => TEARDOWNS[b.id]).map(teardownCard)];
 const byId = Object.fromEntries(CARDS.map((c) => [c.id, c]));
 const STATUS = {prototype: 'Prototype', game: 'In game', draft: 'Draft'};
 const DT = 1 / 60;
 
 // per-viewer settings (a convenience: the page works without storage)
 const SETTINGS_KEY = 'bestiary-stage-v1';
-const DEFAULTS = {autoMove: false, autoShoot: true, horde: true, footprints: false, mode: 'wander', waveSpeed: 1, hunt: false, weak: true, labels: true, prince: true, roster: true, follow: true, speed: 1, scale: {}, fight: true, auto: true, phase: {}};
+const DEFAULTS = {autoMove: false, autoShoot: true, horde: true, footprints: false, mode: 'wander', waveSpeed: 1, hunt: false, weak: true, labels: true, prince: true, roster: true, follow: true, speed: 1, scale: {}, fight: true, legacy: false, auto: true, phase: {}};
 let S = {...DEFAULTS};
 try {
   S = {...DEFAULTS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')};
@@ -58,6 +61,7 @@ root.innerHTML = `
     <main class="viewer" id="viewer">
       <canvas id="gl" tabindex="0" aria-label="Stage. In Hunt mode: WASD to move, Space to jump"></canvas>
       <iframe id="proto" title="Prototype" hidden></iframe>
+      <div class="sheet" id="sheet" hidden tabindex="-1"></div>
       <div class="labels" id="labels"></div>
       <div class="hud" id="hud" hidden></div>
     </main>
@@ -70,6 +74,7 @@ const drawer = document.getElementById('drawer');
 const viewer = document.getElementById('viewer');
 const canvas = document.getElementById('gl');
 const iframe = document.getElementById('proto');
+const sheet = document.getElementById('sheet');
 const info = document.getElementById('info');
 const labels = document.getElementById('labels');
 const stageEl = document.getElementById('stage');
@@ -79,7 +84,7 @@ const chip = (s) => `<span class="chip chip-${s}">${STATUS[s]}</span>`;
 const card = (c, extra = '') => `
   <a class="card ${extra}" href="#${c.id}" data-id="${c.id}">
     <img src="${c.thumb || `thumbs/${c.id}.jpg`}" alt="" loading="lazy" width="160" height="100">
-    <span class="card-text"><span class="card-name">${c.name}</span><span class="card-meta">${c.role || c.note || ''}</span><span class="chips">${c.status ? chip(c.status) : ''}${c.kind && c.kind !== 'biome' && c.kind !== 'proto' ? `<span class="chip chip-v">${latestOf(c).v}</span>` : ''}</span></span>
+    <span class="card-text"><span class="card-name">${c.name}</span><span class="card-meta">${c.role || c.note || ''}</span><span class="chips">${c.status ? chip(c.status) : ''}${c.kind && c.kind !== 'biome' && c.kind !== 'proto' && c.kind !== 'teardown' ? `<span class="chip chip-v">${latestOf(c).v}</span>` : ''}</span></span>
   </a>`;
 drawer.innerHTML = `
   <section class="group">
@@ -93,6 +98,7 @@ drawer.innerHTML = `
   ${BIOMES.map((b) => `
   <section class="group">
     <h2 class="group-h"><span class="g-num">${b.layer}</span> ${b.name} <small>${b.sin} · ${b.move}</small></h2>
+    ${TEARDOWNS[b.id] ? card(teardownCard(b), 'card-teardown') : ''}
     ${card({id: b.id, name: 'Arena with its enemies', role: b.concept.split('.')[0], status: null}, 'card-biome')}
     ${b.elites.map((e) => card(e)).join('')}
     ${card(b.prince, 'card-prince')}
@@ -145,7 +151,7 @@ scene.add(ground);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.495;
-controls.maxDistance = 200;
+controls.maxDistance = 320;
 
 const player = createPlayer(scene);
 const ray = new THREE.Raycaster();
@@ -264,6 +270,7 @@ function makeActor(c, parent, pos, centre, sel = {}) {
 let current = null;
 function build(c) {
   clearWorld();
+  [scene.fog.near, scene.fog.far] = [90, 200];
   const root = new THREE.Group();
   scene.add(root);
   const arenaGroup = new THREE.Group();
@@ -278,13 +285,17 @@ function build(c) {
   const centre = new THREE.Vector3();
   if (c.kind === 'biome') {
     const b = c.biome;
-    const sc = S.scale[b.id] || DEFAULT_SCALE;
+    // a metric arena (real metres from the Unity whitebox) is never stretched; its older prince fight is opt-in
+    const metric = b.metric && !S.legacy;
+    const sc = metric ? {w: 1, h: 1} : S.scale[b.id] || DEFAULT_SCALE;
     arenaGroup.scale.set(sc.w, sc.h, sc.w);
     // a prince fight replaces the arena and the floating prince with one rig (fights.js)
-    const fight = S.fight && FIGHTS[b.id] ? FIGHTS[b.id](arenaGroup, sc.w) : null;
+    const fight = (b.metric ? S.legacy : S.fight) && FIGHTS[b.id] ? FIGHTS[b.id](arenaGroup, sc.w) : null;
     // a model-first stage takes the scale into its own layout numbers; nothing is stretched
     if (fight?.ownsScale) arenaGroup.scale.set(1, 1, 1);
     const arena = fight ? null : ARENAS[b.arena](arenaGroup);
+    // a metric arena is far bigger than the stand-in discs: push the fog out with it
+    if (arena?.fog) [scene.fog.near, scene.fog.far] = arena.fog;
     const spots = fight ? fight.spots(0) : arena.spots;
     const place = fight?.ownsScale ? (p) => new THREE.Vector3(...p) : (p) => new THREE.Vector3(p[0] * sc.w, p[1] * sc.h, p[2] * sc.w);
     const hordeOn = S.horde;
@@ -293,9 +304,10 @@ function build(c) {
     // with the horde on, the cards it plays (HORDE_TAKES) come in through it instead of as stand-ins
     const roster = fullRoster.filter((e) => !(hordeOn && HORDE_TAKES[e.id]));
     const hordeCards = hordeOn ? fullRoster.filter((e) => HORDE_TAKES[e.id] && HORDE_TAKES[e.id] !== 'skip') : [];
-    if (S.prince && !fight) actors.push(makeActor(b.prince, actorsGroup, place(arena.prince), centre));
+    if (S.prince && !fight && arena.prince) actors.push(makeActor(b.prince, actorsGroup, place(arena.prince), centre));
+    if (arena?.boss) arena.boss.visible = S.prince;
     spawn = place(fight ? fight.spawn : b.arena === 'void' ? [0, 0.1, 5] : [0, 2, 8]);
-    leash = 26 * sc.w;
+    leash = metric ? 60 : 26 * sc.w;
     killY = fight ? fight.killY : b.arena === 'void' ? -12 : -25;
     const ac = fight ? fight.cam : arena.cam;
     cam = fight?.ownsScale ? [ac.target, ac.az, ac.el, ac.dist] : [[ac.target[0] * sc.w, ac.target[1] * sc.h, ac.target[2] * sc.w], ac.az, ac.el, ac.dist * Math.max(sc.w, 0.7)];
@@ -445,7 +457,8 @@ function infoFor(c) {
       <div class="info-eyebrow">Layer ${b.layer} · ${b.sin} · teaches ${b.move}</div>
       <h1>${b.name}</h1>
       <p>${b.concept}</p>
-      <p class="info-small">Prince: <a href="#${b.prince.id}">${b.prince.name}</a>. Elites: ${b.elites.map((e) => `<a href="#${e.id}">${e.name}</a>`).join(', ')}. Orange pads launch the player, yellow lifts carry it.</p>
+      <p class="info-small">Prince: <a href="#${b.prince.id}">${b.prince.name}</a>. Elites: ${b.elites.map((e) => `<a href="#${e.id}">${e.name}</a>`).join(', ')}. ${b.metric ? 'Blue: see-through one-way bands. Gold: boss-round pads (proposal). Walls are ghosted.' : 'Orange pads launch the player, yellow lifts carry it.'}</p>
+      ${TEARDOWNS[b.id] ? `<p class="info-small"><a class="btn" href="#${b.id}-teardown">Open the teardown</a></p>` : ''}
       ${filmFor(c.id)}`;
   }
   const home = BIOMES.find((b) => b.elites.some((e) => e.id === c.id) || b.prince.id === c.id);
@@ -487,7 +500,8 @@ function renderStage() {
     <div class="stage-row toggles">
       ${[['weak', 'Weak points'], ['labels', 'Labels'], ['prince', 'Prince'], ['roster', 'Base roster'], ['follow', 'Follow'], ['footprints', 'Footprints']].map(([k, l]) => `<label><input type="checkbox" id="st-${k}" data-k="${k}" ${S[k] ? 'checked' : ''}> ${l}</label>`).join('')}
     </div>
-    ${biome ? `
+    ${biome?.metric && !S.legacy ? `
+    <p class="stage-note">Real metres from Rob's whitebox, so the arena does not stretch. Open its <a href="#${biome.id}-teardown">teardown</a> for the numbers.</p>` : biome ? `
     <label class="stage-slider">Arena width <input type="range" id="st-w" min="0.5" max="2.5" step="0.05" value="${sc.w}"><output id="st-w-o">${sc.w.toFixed(2)}×</output></label>
     <label class="stage-slider">Arena height <input type="range" id="st-h" min="0.5" max="2.5" step="0.05" value="${sc.h}"><output id="st-h-o">${sc.h.toFixed(2)}×</output></label>` : ''}
     ${biome && S.hunt ? `
@@ -496,8 +510,10 @@ function renderStage() {
     <div class="stage-row toggles"><label><input type="checkbox" id="st-horde" data-k="horde" ${S.horde ? 'checked' : ''}> V2 horde swarm (Our waves)</label></div>
     ${S.horde ? '<div class="stage-phase" id="st-horde-o"></div>' : ''}` : ''}
     ${biome && FIGHTS[biome.id] ? `
-    <div class="stage-row toggles"><label><input type="checkbox" id="st-fight" data-k="fight" ${S.fight ? 'checked' : ''}> Prince fight (arena and prince as one rig)</label></div>
-    ${S.fight ? `<label class="stage-slider">Fight phase <input type="range" id="st-phase" min="0" max="${(fightRange(world?.fight) - 0.001).toFixed(3)}" step="0.01" value="${S.phase[biome.id] ?? 0}"><output></output></label>
+    <div class="stage-row toggles">${biome.metric
+      ? `<label><input type="checkbox" id="st-legacy" data-k="legacy" ${S.legacy ? 'checked' : ''}> Old prince fight (the disc, before this layout)</label>`
+      : `<label><input type="checkbox" id="st-fight" data-k="fight" ${S.fight ? 'checked' : ''}> Prince fight (arena and prince as one rig)</label>`}</div>
+    ${(biome.metric ? S.legacy : S.fight) ? `<label class="stage-slider">Fight phase <input type="range" id="st-phase" min="0" max="${(fightRange(world?.fight) - 0.001).toFixed(3)}" step="0.01" value="${S.phase[biome.id] ?? 0}"><output></output></label>
     <div class="stage-phase" id="st-phase-o"></div>
     <div class="stage-row toggles"><label><input type="checkbox" id="st-auto" data-k="auto" ${S.auto ? 'checked' : ''}> Play the fight</label></div>` : ''}` : ''}
     <label class="stage-slider">Enemy speed <input type="range" id="st-speed" min="0.3" max="2" step="0.05" value="${S.speed}"><output id="st-speed-o">${S.speed.toFixed(2)}×</output></label>
@@ -553,7 +569,7 @@ stageEl.addEventListener('change', (e) => {
   if (k) {
     S[k] = e.target.checked;
     save();
-    if (k === 'prince' || k === 'roster' || k === 'fight' || k === 'horde') rebuild();
+    if (k === 'prince' || k === 'roster' || k === 'fight' || k === 'legacy' || k === 'horde') rebuild();
     if (k === 'labels') labels.hidden = !S.labels;
     if (k === 'follow' && !S.follow) controls.enabled = true;
     return;
@@ -764,6 +780,22 @@ function openProto(p) {
     : `<div class="info-eyebrow">Live prototype</div><h1>${p.name}</h1><p>${p.note}. It runs in its own page: use its panel.</p>`;
 }
 
+function openSheet(c) {
+  clearWorld();
+  consoleEl.hidden = true;
+  current = c;
+  canvas.hidden = true;
+  stageEl.hidden = true;
+  hud.hidden = true;
+  labels.innerHTML = '';
+  const b = c.biome;
+  sheet.innerHTML = sheetHtml(b, TEARDOWNS[b.id]);
+  sheet.hidden = false;
+  sheet.scrollTop = 0;
+  info.innerHTML = `<div class="info-eyebrow">Teardown · layer ${b.layer}</div><h1>${b.name}</h1><p>${b.concept}</p>
+    <p class="info-small"><a class="btn" href="#${b.id}">Open the arena in 3D</a></p>`;
+}
+
 function route() {
   const raw = decodeURIComponent(location.hash.slice(1)) || 'altar';
   const parsed = byId[raw] ? {id: raw, v: null, tier: null} : parseId(raw);
@@ -771,7 +803,9 @@ function route() {
   SEL = {v: parsed.v, tier: parsed.tier};
   iframe.hidden = true;
   iframe.removeAttribute('src');
+  sheet.hidden = true;
   if (c.kind === 'proto') openProto(c);
+  else if (c.kind === 'teardown') openSheet(c);
   else {
     canvas.hidden = false;
     stageEl.hidden = !!THUMB;

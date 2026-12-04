@@ -63,13 +63,13 @@ export const BASE = [
 // arena: the blockout in arenas.js. elites: [melee, ranged] (Void has three). prince: the boss stand-in.
 export const BIOMES = [
   {
-    id: 'altar', layer: 1, name: 'The Altar', sin: 'Sacrifice', move: 'Run and jump', arena: 'altar',
-    concept: 'The approved disc, with a bleeding rim and a sunken blood channel. Spiders circle the rim.',
+    id: 'altar', layer: 1, name: 'The Altar', sin: 'Sacrifice', move: 'Run and jump', arena: 'altar', metric: true,
+    concept: "Rob's octagon, The Eight (Level 26). A 40 m ritual floor, 2.5 m terraces split by 12 m dash slots, a 16 m hall, four pockets with a fall past the mouth, and see-through one-way bands at 7.5 m and 15 m. The boss hovers over the centre.",
     elites: [
       {id: 'spider', name: 'Disc spider', role: 'Elite melee', size: 'M', verb: 'Circles the rim and swallows orbs', tell: 'Skitter, and its belly glows as it fills', counter: 'Kill it before ten swallows birth a worm', status: 'game', kind: 'spider'},
       {id: 'censer', name: 'Censer', role: 'Elite ranged', size: 'M', verb: 'Lobs arcs of burning blood that pool', tell: 'Chain clink as it winds up', counter: 'Leave the pool, shoot the swinging censer', status: 'draft', kind: 'censer'},
     ],
-    prince: {id: 'leviathan', name: 'Leviathan, the Skull Squid', role: 'Prince', size: 'Prince', verb: 'Rises from the centre pool and fires rings', tell: 'The pool boils before it surfaces', counter: 'Below half health it fans and spirals; kill the escort worms', status: 'game', kind: 'p-leviathan'},
+    prince: {id: 'leviathan', name: 'Leviathan, the Skull Squid', role: 'Prince', size: 'Prince', verb: 'Hovers over the centre and fires bullet patterns; the tentacles sway but do not smash', tell: 'The pattern telegraphs of the boss framework', counter: 'Climb for the eyes: the 15 m band sees the near rim eyes, the 21 m and 27 m boss-round pads see the rest', status: 'game', kind: 'p-leviathan'},
   },
   {
     id: 'void', layer: 2, name: 'The Void', sin: 'Sloth', move: 'Dash', arena: 'void',
@@ -189,7 +189,7 @@ export const WEAK = {
   liar: 'The chest of the real one, the copy with a shadow.',
   traitor: null,
   lancer: null,
-  leviathan: 'The eyes and the brow.',
+  leviathan: 'Eight eyes on top of the mantle, 16 to 18 m up. The body takes a share.',
   belphegor: 'Three on its top: only reachable from above.',
   belial: 'The face, dim until the four pillars fall.',
   beelzebub: 'The core inside the swarm, which shows as the swarm reaches for you.',

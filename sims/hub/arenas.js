@@ -4,6 +4,7 @@
 // Each returns {group, update(t), spots, prince, cam}: spots are [x, y, z] stands for enemies, prince is the boss
 // anchor, cam is {target, az, el, dist}.
 import * as THREE from 'three';
+import {BOSS, eightLayout, PORTALS, SLAB, STEP, WALL_H} from './biomes/eight.js';
 
 export const LEG = {
   floor: '#5d5a63',
@@ -22,6 +23,7 @@ export const LEG = {
 };
 
 const std = (c, extra = {}) => new THREE.MeshStandardMaterial({color: c, roughness: 0.9, flatShading: true, ...extra});
+const tag = (m, t) => ((m.userData.tag = t), m);
 const glow = (c, o = 0.35) => new THREE.MeshBasicMaterial({color: c, transparent: true, opacity: o, depthWrite: false});
 
 function kit(group) {
@@ -54,17 +56,107 @@ const around = (n, r, y, off = 0) => Array.from({length: n}, (_, k) => {
 });
 
 export const ARENAS = {
+  // The Eight (Rob, Level 26): Ops's pick for The Altar on 2026-12-04. Real metres from eight.py via biomes/eight.js,
+  // so the stage does not stretch it (roster metric: true). One-way bands and the boss-round pads are see-through:
+  // they can be jumped up through and shot through. Walls are ghosted so the hall reads from above.
   altar(g) {
-    const {add, ring} = kit(g);
-    add(new THREE.CylinderGeometry(20, 20.5, 1, 64), std(LEG.floor), [0, -0.5, 0]);
-    ring(19, 20.6, 0.6, std(LEG.blood), 0); // bleeding rim
-    ring(11.2, 12.4, 0.05, std(LEG.blood, {emissive: new THREE.Color(LEG.hazard), emissiveIntensity: 0.25}), -0.02); // sunken channel
-    const pool = add(new THREE.CylinderGeometry(4, 4, 0.1, 32), std(LEG.hazard, {emissive: new THREE.Color(LEG.hazard), emissiveIntensity: 0.5}), [0, 0.02, 0]);
+    const {add} = kit(g);
+    const L = eightLayout();
+    const prism = (poly, y0, h, mat) => {
+      const shape = new THREE.Shape(poly.map(([x, y]) => new THREE.Vector2(x, y)));
+      const geo = new THREE.ExtrudeGeometry(shape, {depth: h, bevelEnabled: false});
+      geo.rotateX(-Math.PI / 2);
+      return add(geo, mat, [0, y0, 0]);
+    };
+    const outline = (mesh, colour, o = 0.9) => {
+      const l = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 20), new THREE.LineBasicMaterial({color: colour, transparent: true, opacity: o}));
+      l.position.copy(mesh.position);
+      g.add(l);
+      return l;
+    };
+    const see = (c, o) => std(c, {transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide});
+    prism(L.floor, -1, 1, std(LEG.floor));
+    for (const q of L.terraces) prism(q, -0.5, STEP + 0.5, std(LEG.floor2));
+    for (const q of L.mouths) prism(q, -1, 1, std(LEG.floor));
+    for (const q of L.hall) prism(q, -1, 1, std(LEG.floor));
+    for (const p of L.pockets) prism(p.verts, -1, 1, std(LEG.floor2));
+    const wallMat = see(LEG.wall, 0.16);
+    for (const q of L.walls) outline(tag(prism(q, -0.5, WALL_H + 0.5, wallMat), 'nocollide'), '#8d8896', 0.35);
+    // the pocket rims past the mouth are a fall: a red lip line, no wall
+    for (const p of L.pockets) {
+      const pts = p.verts.map(([x, y]) => new THREE.Vector3(x, 0.05, -y));
+      g.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: LEG.hazard})));
+    }
+    // ritual sigil on the centre floor: eight spokes, one per flat
+    tag(add(new THREE.RingGeometry(11.5, 12.5, 8, 1, Math.PI / 8).rotateX(-Math.PI / 2), glow(LEG.blood, 0.8), [0, 0.03, 0], [0, 0, 0], false), 'nocollide');
+    // one-way bands: transparent slabs with lit edges
+    const bandMat = see('#5f9fd6', 0.2);
+    for (const b of L.bands) for (const q of b.polys) outline(tag(prism(q, b.top - SLAB, SLAB, bandMat), 'oneway'), LEG.edge);
+    // boss-round pads (proposal): transparent, gold edges, a ghost lift column under each
+    const padMat = see(LEG.lift, 0.22);
+    const pads = L.pads.map((p) => {
+      const m = tag(prism(L.padQuad(p), p.top - SLAB, SLAB, padMat), 'oneway');
+      const e = outline(m, '#f2d34a');
+      const cx = p.r * Math.cos((p.theta * Math.PI) / 180);
+      const cz = -p.r * Math.sin((p.theta * Math.PI) / 180);
+      tag(add(new THREE.BoxGeometry(2, p.top - SLAB, 2), see(LEG.lift, 0.06), [cx, (p.top - SLAB) / 2, cz], [0, (p.theta * Math.PI) / 180, 0], false), 'nocollide');
+      return {m, e, top: p.top};
+    });
+    // portal rings: 16 at 40 m and 16 at 66 m, centres at 33 m
+    for (const ring of PORTALS) for (const [x, y, z] of around(ring.n, ring.r, ring.y, Math.PI / ring.n)) {
+      const t = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.25, 6, 16), glow(LEG.edge, 0.7));
+      t.position.set(x, y, z);
+      t.lookAt(0, y, 0);
+      tag(t, 'nocollide');
+      g.add(t);
+    }
+    // the boss: Leviathan body hovering over the anchor. Mantle r 10, underside 8 m, crown 18 m, eight eyes on top
+    const boss = new THREE.Group();
+    g.add(boss);
+    const flesh = std('#8c4a42');
+    const prof = [[0.01, BOSS.underside], [6, BOSS.underside - 0.3], [9.4, BOSS.underside + 0.6], [BOSS.mantleR, 11], [9.6, 13], [8, 15], [6.5, 16.2], [4, 17.4], [0.01, BOSS.crown]].map(([r, y]) => new THREE.Vector2(r, y));
+    const mantle = new THREE.Mesh(new THREE.LatheGeometry(prof, 8).rotateY(Math.PI / 8), flesh);
+    mantle.castShadow = true;
+    boss.add(tag(mantle, 'nocollide'));
+    const eyes = [];
+    for (let k = 0; k < BOSS.eyes; k++) {
+      const a = ((k + 0.5) / BOSS.eyes) * Math.PI * 2;
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(1.1, 12, 8), std(LEG.hazard, {emissive: new THREE.Color(LEG.hazard), emissiveIntensity: 0.8}));
+      eye.position.set(Math.cos(a) * BOSS.eyeR, BOSS.eyeY, Math.sin(a) * BOSS.eyeR);
+      boss.add(tag(eye, 'nocollide'));
+      eyes.push(eye);
+      // rim grip: one per octagon side
+      const grip = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.6, 2.4), std('#cdbf9f'));
+      grip.position.set(Math.cos(a) * (BOSS.mantleR + 0.2), 11, Math.sin(a) * (BOSS.mantleR + 0.2));
+      grip.rotation.y = -a;
+      boss.add(tag(grip, 'nocollide'));
+    }
+    // tentacles: separate meshes, idle sway, no smashing
+    const arms = [];
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      const pivot = new THREE.Group();
+      pivot.position.set(Math.cos(a) * 6.5, BOSS.underside - 0.2, Math.sin(a) * 6.5);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 1.1, 7.2, 7).translate(0, -3.6, 0), std('#6e332d'));
+      pivot.add(tag(arm, 'nocollide'));
+      boss.add(pivot);
+      arms.push({pivot, a});
+    }
     return {
-      update: (t) => (pool.material.emissiveIntensity = 0.4 + 0.2 * Math.sin(t * 2)),
-      spots: [[16, 0, 0], [-7, 3.5, 9], [6, 0, -9], [-10, 0, -6], [9, 0, 10], [-14, 0, 4], [3, 0, 14], [12, 0, -13]],
-      prince: [0, 13, 0],
-      cam: {target: [0, 4, 0], az: 35, el: 32, dist: 52},
+      update: (t) => {
+        for (const {pivot, a} of arms) {
+          pivot.rotation.x = Math.sin(t * 0.9 + a * 2) * 0.12 + Math.sin(a) * 0.18;
+          pivot.rotation.z = Math.cos(t * 0.7 + a * 3) * 0.12 - Math.cos(a) * 0.18;
+        }
+        for (const [i, e] of eyes.entries()) e.material.emissiveIntensity = 0.6 + 0.35 * Math.sin(t * 2.4 + i);
+        for (const p of pads) p.e.material.opacity = 0.65 + 0.3 * Math.sin(t * 1.6 + p.top);
+        boss.position.y = Math.sin(t * 0.6) * 0.25;
+      },
+      boss,
+      spots: [[18, 0, 10], [-16, 0, -14], [0, 0, 28], [33.2, 2.5, -33.2], [-52.3, 0, 52.3], [0, 7.5, -31], [41, 15, 0], [-41, 15, 0]],
+      prince: null,
+      cam: {target: [0, 6, 0], az: 30, el: 48, dist: 235},
+      fog: [260, 520],
     };
   },
   void(g) {
