@@ -87,12 +87,14 @@ export function createPlayer(parent) {
       if (want.lengthSq() > 0) S.yaw = Math.atan2(want.x, want.z);
       // jump and double jump
       const jump = keys.has('Space') || !!S.autoJump;
+      // a stage may set its own jump numbers on the tick's context (The Eight: Rob's 2.26 m ledge, 7.8 m double peak)
+      const J = ctx.jump || PLAYER;
       if (jump && !S.jumpHeld) {
         if (S.grounded) {
-          S.vel.y = Math.sqrt(2 * PLAYER.gravity * PLAYER.jump);
+          S.vel.y = Math.sqrt(2 * PLAYER.gravity * J.jump);
           S.jumps = 1;
         } else if (S.jumps < 2) {
-          S.vel.y = Math.sqrt(2 * PLAYER.gravity * PLAYER.doubleJump);
+          S.vel.y = Math.sqrt(2 * PLAYER.gravity * J.doubleJump);
           S.jumps = 2;
         }
       }

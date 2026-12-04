@@ -58,6 +58,7 @@ export const BASE = [
   {id: 'spawner', name: 'Wandering spawner', role: 'Spawner', size: 'L', verb: 'Wanders and pours skulls', tell: 'Deep pulse before each pour', counter: 'Priority kill', status: 'game', kind: 'spawner'},
   {id: 'quadruped', name: 'Quadruped', role: 'Chaser', size: 'L', verb: 'Stalks on four legs and pounces', tell: 'Crouch and a low growl', counter: 'Back off the pounce line, punish the landing', status: 'game', kind: 'quadruped'},
   {id: 'shooter', name: 'Shooter', role: 'Ranged', size: 'M', verb: 'Keeps its distance and fires dodgeable shots', tell: 'Charge glow before each shot', counter: 'Break line of sight, then close in', status: 'draft', kind: 'shooter'},
+  {id: 'portal', name: 'Portal', role: 'Spawner', size: 'L', verb: 'A floating stone ring that bursts skulls from its face', tell: 'A gem lights before each unlock', counter: 'Break its lit gems early: it opens with two', status: 'draft', kind: 'portal-v1'},
 ];
 
 // arena: the blockout in arenas.js. elites: [melee, ranged] (Void has three). prince: the boss stand-in.
@@ -170,6 +171,7 @@ export const WEAK = {
   spawner: 'The crown mouth, always open: the priority kill.',
   quadruped: 'A spine orb that opens on the landing after a pounce.',
   shooter: 'The eye, open while it charges a shot.',
+  portal: 'The lit gems on its rim: two at first, up to six.',
   spider: 'The two mouths at the front.',
   censer: 'The coals in the cage, brightest at the top of each swing.',
   diver: 'Its back, while it lies stunned after a dive.',

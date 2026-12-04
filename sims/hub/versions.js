@@ -34,6 +34,38 @@ export const VERSIONS = {
     // v0 was the ground-crawling BONEPEDE sketch (its own prototype page); the flying rig is the first in the sandbox
     {v: 'v1', kind: 'wyrm', date: '2026-11-13', note: 'BONEPEDE II: flies on its trail, belly weak points, chases, coils and strikes'},
   ],
+  // the Altar enemies on The Eight (2026-12-04): each study machine given its card's behaviour, own kin file and checks
+  puffer: [
+    {v: 'v0', kind: 'puffer', date: '2026-11-13', note: 'First whitebox stand-in'},
+    {v: 'v1', kind: 'puffer-v1', date: '2026-12-04', note: 'PUFFER PF-2: drifts in, swells for 1.2 s (the tell), dashes the locked line at 15 m/s and bursts on you; a miss deflates and comes back. No weak point'},
+  ],
+  scorpion: [
+    {v: 'v0', kind: 'scorpion', date: '2026-11-13', note: 'First whitebox stand-in'},
+    {v: 'v1', kind: 'scorpion-v1', date: '2026-12-04', note: 'STINGER SC-1: stalks, scrapes 1 s (the tell), charges 16 m straight at 12 m/s, recovers 1.6 s with the stinger down (its only weak point)'},
+  ],
+  spawner: [
+    {v: 'v0', kind: 'spawner', date: '2026-11-13', note: 'First whitebox stand-in'},
+    {
+      v: 'v1',
+      kind: 'ws3-v1',
+      date: '2026-12-04',
+      note: 'WANDERER WS-3: Jansen legs, a Geneva airlock pours skulls straight up once per crank turn after the bellows pulse (the tell). Hull unhittable; the red crystals are the weak points',
+      tiers: [
+        {tier: 1, name: 'Tier 1 · 2 crystals', note: '1.2x the study, pours 2 skulls a turn, 2 red crystals'},
+        {tier: 2, name: 'Tier 2 · 3 crystals', note: '1.45x, pours 3 a turn, 3 red crystals'},
+        {tier: 3, name: 'Tier 3 · 4 crystals', note: '1.7x, pours 4 a turn, 4 red crystals'},
+      ],
+    },
+  ],
+  portal: [{v: 'v1', kind: 'portal-v1', date: '2026-12-04', note: 'Floating stone ring, six gems round the rim: opens with 2 lit, one more every 10 s to 6; bursts 2 skulls per lit gem every 3.5 s in a 10 degree cone. Break every lit gem and it shuts'}],
+  quadruped: [
+    {v: 'v0', kind: 'quadruped', date: '2026-11-13', note: 'First whitebox stand-in'},
+    {v: 'v1', kind: 'quadruped-v1', date: '2026-12-04', note: 'STALKER QD-4 at 1.6x: trots in on planted feet, crouches (the tell), pounces 9.6 m; the spine orb opens on the landing'},
+  ],
+  shooter: [
+    {v: 'v0', kind: 'shooter', date: '2026-11-13', note: 'First whitebox stand-in'},
+    {v: 'v1', kind: 'shooter-v1', date: '2026-12-04', note: 'The plated eye pod with the GT-6 gun: holds 18 to 28 m, charges 0.9 s (eye open, the weak point), fires three slow ballistic shots that land where you stood'},
+  ],
   gilded: [
     {v: 'v0', kind: 'gilded', date: '2026-11-13', note: 'The Gilded skull prototype rig: volley, vent, plates'},
   ],

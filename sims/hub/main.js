@@ -165,7 +165,9 @@ window.BESTIARY = {get world() {
 // height under the player's spawn, and the radius out to where the walkable floor ends (the median over 16 bearings,
 // so one long platform or a gap does not set it).
 // with the horde on, these base roster cards are played by its Chopping Block machines
-const HORDE_TAKES = {skull: 'skip', spawner: 'censer', worm: 'spinewyrm', spider: 'tithe', censer: 'thurible'};
+const BASE_TAKES = {skull: 'skip', spawner: 'censer', worm: 'spinewyrm', spider: 'tithe', censer: 'thurible'};
+// a stage may bring its own horde and takes (The Eight: horde-altar.js); set per build
+let HORDE_TAKES = BASE_TAKES;
 function measureFloor() {
   world.arenaGroup.updateMatrixWorld(true);
   const sp = world.spawn;
@@ -290,7 +292,8 @@ function build(c) {
     const sc = metric ? {w: 1, h: 1} : S.scale[b.id] || DEFAULT_SCALE;
     arenaGroup.scale.set(sc.w, sc.h, sc.w);
     // a prince fight replaces the arena and the floating prince with one rig (fights.js)
-    const fight = (b.metric ? S.legacy : S.fight) && FIGHTS[b.id] ? FIGHTS[b.id](arenaGroup, sc.w) : null;
+    // a metric arena's own boss round (The Eight: stages/altar-eight.js, built on its arena) plays unless the old one is picked
+    const fight = (b.metric ? S.legacy : S.fight) && FIGHTS[b.id] ? FIGHTS[b.id](arenaGroup, sc.w) : metric && FIGHTS[`${b.id}-eight`] ? FIGHTS[`${b.id}-eight`](arenaGroup, 1) : null;
     // a model-first stage takes the scale into its own layout numbers; nothing is stretched
     if (fight?.ownsScale) arenaGroup.scale.set(1, 1, 1);
     const arena = fight ? null : ARENAS[b.arena](arenaGroup);
@@ -299,6 +302,7 @@ function build(c) {
     const spots = fight ? fight.spots(0) : arena.spots;
     const place = fight?.ownsScale ? (p) => new THREE.Vector3(...p) : (p) => new THREE.Vector3(p[0] * sc.w, p[1] * sc.h, p[2] * sc.w);
     const hordeOn = S.horde;
+    HORDE_TAKES = fight?.hordeTakes || BASE_TAKES;
     // with the horde on, it is the base swarm: the old skull flock stays out
     const fullRoster = [...b.elites, ...(S.roster ? ['skull', 'worm', 'scorpion', 'spawner', 'quadruped', 'shooter'].map((id) => BASE.find((e) => e.id === id)) : [])];
     // with the horde on, the cards it plays (HORDE_TAKES) come in through it instead of as stand-ins
@@ -343,7 +347,7 @@ function build(c) {
       fight?.update(makeCtx(0), 0);
       const f = measureFloor();
       if (ground.visible) world.floor.push(ground);
-      world.horde = createHordeSwarm(root, {...f, run: PLAYER.speed});
+      world.horde = (fight?.createHorde || createHordeSwarm)(root, {...f, run: PLAYER.speed});
       if (S.mode !== 'phases') for (const e of hordeCards) world.horde.spawn(HORDE_TAKES[e.id]);
       world.hordeFloor = f;
     }
@@ -513,7 +517,7 @@ function renderStage() {
     <div class="stage-row toggles">${biome.metric
       ? `<label><input type="checkbox" id="st-legacy" data-k="legacy" ${S.legacy ? 'checked' : ''}> Old prince fight (the disc, before this layout)</label>`
       : `<label><input type="checkbox" id="st-fight" data-k="fight" ${S.fight ? 'checked' : ''}> Prince fight (arena and prince as one rig)</label>`}</div>
-    ${(biome.metric ? S.legacy : S.fight) ? `<label class="stage-slider">Fight phase <input type="range" id="st-phase" min="0" max="${(fightRange(world?.fight) - 0.001).toFixed(3)}" step="0.01" value="${S.phase[biome.id] ?? 0}"><output></output></label>
+    ${(biome.metric ? S.legacy || !!FIGHTS[`${biome.id}-eight`] : S.fight) ? `<label class="stage-slider">Fight phase <input type="range" id="st-phase" min="0" max="${(fightRange(world?.fight) - 0.001).toFixed(3)}" step="0.01" value="${S.phase[biome.id] ?? 0}"><output></output></label>
     <div class="stage-phase" id="st-phase-o"></div>
     <div class="stage-row toggles"><label><input type="checkbox" id="st-auto" data-k="auto" ${S.auto ? 'checked' : ''}> Play the fight</label></div>` : ''}` : ''}
     <label class="stage-slider">Enemy speed <input type="range" id="st-speed" min="0.3" max="2" step="0.05" value="${S.speed}"><output id="st-speed-o">${S.speed.toFixed(2)}×</output></label>
