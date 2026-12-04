@@ -59,7 +59,8 @@ export const ARENAS = {
   // The Eight (Rob, Level 26): Ops's pick for The Altar on 2026-12-04. Real metres from eight.py via biomes/eight.js,
   // so the stage does not stretch it (roster metric: true). One-way bands and the boss-round pads are see-through:
   // they can be jumped up through and shot through. Walls are ghosted so the hall reads from above.
-  altar(g) {
+  // opts: {boss: false} leaves the boss out, {pads: false} leaves the boss-round pads out (for stages that draw their own).
+  altar(g, {boss: withBoss = true, pads: withPads = true} = {}) {
     const {add} = kit(g);
     const L = eightLayout();
     const prism = (poly, y0, h, mat) => {
@@ -94,7 +95,7 @@ export const ARENAS = {
     for (const b of L.bands) for (const q of b.polys) outline(tag(prism(q, b.top - SLAB, SLAB, bandMat), 'oneway'), LEG.edge);
     // boss-round pads (proposal): transparent, gold edges, a ghost lift column under each
     const padMat = see(LEG.lift, 0.22);
-    const pads = L.pads.map((p) => {
+    const pads = (withPads ? L.pads : []).map((p) => {
       const m = tag(prism(L.padQuad(p), p.top - SLAB, SLAB, padMat), 'oneway');
       const e = outline(m, '#f2d34a');
       const cx = p.r * Math.cos((p.theta * Math.PI) / 180);
@@ -112,7 +113,7 @@ export const ARENAS = {
     }
     // the boss: Leviathan body hovering over the anchor. Mantle r 10, underside 8 m, crown 18 m, eight eyes on top
     const boss = new THREE.Group();
-    g.add(boss);
+    if (withBoss) g.add(boss);
     const flesh = std('#8c4a42');
     const prof = [[0.01, BOSS.underside], [6, BOSS.underside - 0.3], [9.4, BOSS.underside + 0.6], [BOSS.mantleR, 11], [9.6, 13], [8, 15], [6.5, 16.2], [4, 17.4], [0.01, BOSS.crown]].map(([r, y]) => new THREE.Vector2(r, y));
     const mantle = new THREE.Mesh(new THREE.LatheGeometry(prof, 8).rotateY(Math.PI / 8), flesh);
