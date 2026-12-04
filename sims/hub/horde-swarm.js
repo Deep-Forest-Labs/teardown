@@ -63,7 +63,7 @@ const SPAWN_EVERY = 10; // orbs a Disc spider swallows for each Spinewyrm it bir
  * @param parent  group the meshes go in
  * @param o       {R: floor radius (m), floorY: floor top (m), run: the player's run speed (m/s)}
  */
-export function createHordeSwarm(parent, {R, floorY, run}) {
+export function createHordeSwarm(parent, {R, floorY, run, waves = true}) {
   const k = R / HORDE.studyR; // the censer distances scale with the floor; bodies and speeds stay real size
   const g = new THREE.Group();
   parent.add(g);
@@ -301,6 +301,12 @@ export function createHordeSwarm(parent, {R, floorY, run}) {
       else if (id === 'tithe' || id === 'great_tithe') addTithe(id === 'great_tithe');
       else if (id === 'thurible') addThurible();
     },
+    /** One swarm skull (a mote) at `at`, flung up and then flying with the horde (spawners and portals pour these). */
+    addMote(at, toward) {
+      if (motes() >= HORDE.maxMotes) return false;
+      spawnAgent('mote', [...at], toward || [0, at[1], 0]);
+      return true;
+    },
     /** What a shooter can aim at: the censers and the swarm, as live references. */
     targets: () => {
       // a wyrm's live segments, scored like the study's bot does (distance x 0.6)
@@ -427,7 +433,7 @@ export function createHordeSwarm(parent, {R, floorY, run}) {
       const pp = ctx.player.pos;
       const pl = on ? [pp.x, pp.y, pp.z] : [0.5 * R * Math.cos(T * 0.25), floorY, 0.5 * R * Math.sin(T * 0.25)];
       // Our waves
-      if (T >= nextWave) {
+      if (waves && T >= nextWave) {
         wave++;
         addCenser(wave % 6 === 0 ? 'great' : wave % 3 === 0 ? 'twin' : 'censer');
         if (wave % 4 === 0) addWyrm();
