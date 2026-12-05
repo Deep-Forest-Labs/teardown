@@ -24,6 +24,8 @@ import {newShooter, SPEC as SH, stepShooter} from './enemies/shooter.kin.js';
 import {toWorld} from './enemies/altar-kit.js';
 
 /** Which horde machine plays each roster card on The Eight (main.js's HORDE_TAKES for this stage). */
+// the swarm skull T1-T3 game models (the teardown sheet's, under biomes/altar/models/) on the V2 tiers
+const SKULL_SKINS = {mote: 'biomes/altar/models/swarm-skull-t1.glb', stray: 'biomes/altar/models/swarm-skull-t2.glb', hound: 'biomes/altar/models/swarm-skull-t3.glb'};
 const MOTE_CAP = 110; // live skull motes the Altar spawners may feed (pours and portal bursts)
 export const EIGHT_TAKES = {skull: 'skip', puffer: 'puffer', worm: 'spinewyrm', scorpion: 'scorpion', spawner: 'ws3', quadruped: 'quadruped', shooter: 'shooter', spider: 'tithe', censer: 'thurible'};
 const CAP = {puffer: 8, scorpion: 4, ws3: 3, portal: 3, quadruped: 3, shooter: 4};
@@ -49,7 +51,7 @@ const POCKET = POCKETS.map(([, deg]) => [R_P * Math.cos((deg * Math.PI) / 180), 
  */
 export function createAltarHorde(parent, {floorY = 0, run = 12, boss = null}) {
   // the V2 horde on the hall's inner edge (its rim things straddle the terraces), its censer clock off
-  const inner = createHordeSwarm(parent, {R: A_T, floorY, run, waves: false});
+  const inner = createHordeSwarm(parent, {R: A_T, floorY, run, waves: false, skins: SKULL_SKINS});
   const g = new THREE.Group();
   parent.add(g);
   const L = Object.fromEntries(KINDS.map((k) => [k, []]));

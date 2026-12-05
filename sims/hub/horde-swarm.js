@@ -25,6 +25,7 @@ import {bowlWorld, CN, newThurible, poolR, stepShot, stepThurible} from '../cens
 import {buildMachine} from '../censer-shared/machine.js';
 import {partsKit} from '../slumber-kit/parts.js';
 import {materials} from '../slumber-kit/studio.js';
+import {loadAddons} from './glb.js';
 
 export const HORDE = {
   moteMul: 4, // motes per burst against the 1:1 study
@@ -61,9 +62,10 @@ const SPAWN_EVERY = 10; // orbs a Disc spider swallows for each Spinewyrm it bir
 
 /**
  * @param parent  group the meshes go in
- * @param o       {R: floor radius (m), floorY: floor top (m), run: the player's run speed (m/s)}
+ * @param o       {R: floor radius (m), floorY: floor top (m), run: the player's run speed (m/s),
+ *                 skins (optional): {kind: GLB url} drawn instanced in place of a kind's sphere and eyes}
  */
-export function createHordeSwarm(parent, {R, floorY, run, waves = true}) {
+export function createHordeSwarm(parent, {R, floorY, run, waves = true, skins = null}) {
   const k = R / HORDE.studyR; // the censer distances scale with the floor; bodies and speeds stay real size
   const g = new THREE.Group();
   parent.add(g);
@@ -75,7 +77,51 @@ export function createHordeSwarm(parent, {R, floorY, run, waves = true}) {
     body.frustumCulled = eye.frustumCulled = false; // instances spread far from the mesh origin
     body.count = eye.count = 0;
     g.add(body, eye);
-    meshes[kind] = {body, eye, L};
+    meshes[kind] = {body, eye, L, skin: []};
+  }
+  // a GLB skin: its meshes in rest pose, centred, scaled so the longest side is the stand-in's length, turned from
+  // facing +z (the glTF and Tripo front) to +x (the heading), drawn as InstancedMeshes that share the body's matrices.
+  // No skin, a file:// page or a failed load: the spheres stay.
+  if (skins && typeof location !== 'undefined' && location.protocol !== 'file:') {
+    loadAddons()
+      .then(({GLTFLoader, MeshoptDecoder}) => {
+        for (const [kind, url] of Object.entries(skins)) {
+          const G = meshes[kind];
+          if (!G) continue;
+          new GLTFLoader()
+            .setMeshoptDecoder(MeshoptDecoder)
+            .loadAsync(new URL(url, location.href).href)
+            .then((gl) => {
+              gl.scene.updateMatrixWorld(true);
+              const parts = [];
+              gl.scene.traverse((o) => {
+                if (o.isMesh) parts.push([o.geometry.clone().applyMatrix4(o.matrixWorld), o.material]);
+              });
+              if (!parts.length) return;
+              const box = new THREE.Box3();
+              for (const [geo] of parts) {
+                geo.computeBoundingBox();
+                box.union(geo.boundingBox);
+              }
+              const size = box.getSize(new THREE.Vector3());
+              const c = box.getCenter(new THREE.Vector3());
+              const s = (2 * G.L.r * G.L.len) / Math.max(size.x, size.y, size.z, 1e-6);
+              for (const [geo, mat] of parts) {
+                geo.translate(-c.x, -c.y, -c.z).scale(s, s, s).rotateY(Math.PI / 2);
+                const m = new THREE.InstancedMesh(geo, mat, G.L.max);
+                m.instanceMatrix = G.body.instanceMatrix;
+                m.frustumCulled = false;
+                m.castShadow = true;
+                m.count = 0;
+                g.add(m);
+                G.skin.push(m);
+              }
+              G.body.visible = G.eye.visible = false;
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {});
   }
   const agents = [];
   const GRID = new Map();
@@ -287,6 +333,7 @@ export function createHordeSwarm(parent, {R, floorY, run, waves = true}) {
     for (const [kind, G] of Object.entries(meshes)) {
       G.body.count = Math.min(n[kind], G.L.max);
       G.eye.count = G.body.count * 2;
+      for (const m of G.skin) m.count = G.body.count;
       G.body.instanceMatrix.needsUpdate = G.eye.instanceMatrix.needsUpdate = true;
     }
   }
