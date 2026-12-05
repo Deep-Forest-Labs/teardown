@@ -12,6 +12,7 @@ import {PAL} from '../../slumber-kit/studio.js';
 import {glbSkin} from '../glb.js';
 import {ALTAR, flat, toWorld, weakPool} from './altar-kit.js';
 import {newPuffer, RADIUS as PUFFER_R, SPEC as PF, stepPuffer} from './puffer.kin.js';
+const PUFFER_SWELL = 1.6; // puffer.kin.js: swollen it is 1.6x its closed size
 import {localPose, newScorpion, SPEC as SC, stepScorpion, weakOpen as scorpionOpen} from './scorpion.kin.js';
 import {alive as wsAlive, crystalsLocal, newWS3, rel, stepWS3} from './ws3.kin.js';
 import {gemLocal, litAt, newPortal, openness, SPEC as PT, stepPortal} from './portal.kin.js';
@@ -61,6 +62,8 @@ function pufferView(parent) {
       holder.rotation.y = e.yaw;
       P.update(e.u, e.fan);
       skin.jaw(e.u);
+      // the GLB has no plates to part: it swells as a whole to the spec's swollen size
+      holder.scale.setScalar(skin.ready ? 1 + (PUFFER_SWELL - 1) * e.u : 1);
       return [];
     },
   };
