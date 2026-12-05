@@ -25,7 +25,7 @@ import {toWorld} from './enemies/altar-kit.js';
 
 /** Which horde machine plays each roster card on The Eight (main.js's HORDE_TAKES for this stage). */
 // the swarm skull T1-T3 game models (the teardown sheet's, under biomes/altar/models/) on the V2 tiers
-const SKULL_SKINS = {mote: 'biomes/altar/models/swarm-skull-t1.glb', stray: 'biomes/altar/models/swarm-skull-t2.glb', hound: 'biomes/altar/models/swarm-skull-t3.glb'};
+const SKULL_SKINS = {mote: 'biomes/altar/models/swarm-skull-t1.glb', stray: 'biomes/altar/models/swarm-skull-t2.glb', hound: 'biomes/altar/models/swarm-skull-t3.glb', tithe: 'biomes/altar/models/spider.glb'};
 const MOTE_CAP = 110; // live skull motes the Altar spawners may feed (pours and portal bursts)
 export const EIGHT_TAKES = {skull: 'skip', puffer: 'puffer', worm: 'spinewyrm', scorpion: 'scorpion', spawner: 'ws3', quadruped: 'quadruped', shooter: 'shooter', spider: 'tithe', censer: 'thurible'};
 const CAP = {puffer: 8, scorpion: 4, ws3: 3, portal: 3, quadruped: 3, shooter: 4};

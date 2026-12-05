@@ -84,7 +84,17 @@ export function createHordeSwarm(parent, {R, floorY, run, waves = true, skins = 
   // No skin, a file:// page or a failed load: the spheres stay.
   if (skins && typeof location !== 'undefined' && location.protocol !== 'file:') {
     loadAddons()
-      .then(({GLTFLoader, MeshoptDecoder}) => {
+      .then(({GLTFLoader, MeshoptDecoder, cloneSkinned}) => {
+        if (skins.tithe) {
+          new GLTFLoader()
+            .setMeshoptDecoder(MeshoptDecoder)
+            .loadAsync(new URL(skins.tithe, location.href).href)
+            .then((gl) => {
+              titheSkin = {scene: gl.scene, clone: cloneSkinned};
+              for (const e of tithes) skinTithe(e);
+            })
+            .catch(() => {});
+        }
         for (const [kind, url] of Object.entries(skins)) {
           const G = meshes[kind];
           if (!G) continue;
@@ -177,6 +187,29 @@ export function createHordeSwarm(parent, {R, floorY, run, waves = true, skins = 
     e.g = look;
     e.births = 0;
     tithes.push(e);
+    skinTithe(e);
+  }
+  // the Disc spider GLB (skins.tithe) in place of the dome and legs: fitted to the dome's width, turned from facing +z
+  // to the head's +x; the neck and head stay (the head is the weak point that rises)
+  let titheSkin = null;
+  function skinTithe(e) {
+    if (!titheSkin || e.g.userData.skin) return;
+    const m = titheSkin.clone(titheSkin.scene);
+    const box = new THREE.Box3().setFromObject(m);
+    const size = box.getSize(new THREE.Vector3());
+    const k = (2 * 2.2 * 1.3 + 1.5) / Math.max(size.x, size.z, 1e-6);
+    const c = box.getCenter(new THREE.Vector3());
+    const holder = new THREE.Group();
+    m.scale.setScalar(k);
+    m.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+    m.traverse((o) => {
+      if (o.isMesh) o.castShadow = true;
+    });
+    holder.rotation.y = Math.PI / 2;
+    holder.add(m);
+    for (const o of e.g.children) if (o !== e.g.userData.neck && o !== e.g.userData.head) o.visible = false;
+    e.g.add(holder);
+    e.g.userData.skin = holder;
   }
   // the Censer elites (Thurible CN-2), their shots in flight and the pools they leave
   const thuribles = [];
