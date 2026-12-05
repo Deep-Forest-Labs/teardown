@@ -155,7 +155,7 @@ export function sheetHtml(b, t) {
       ${t.art.models ? `<h3>Enemies: game models</h3>
       <p class="info-small">${esc(t.art.modelsNote)}</p>
       <div class="sheet-viewer" id="sheet-viewer" hidden><div class="sheet-viewer-gl"></div><div class="sheet-viewer-bar seg" role="group" aria-label="Clips"></div></div>
-      <div class="sheet-strips"><div class="sheet-gallery">${t.art.models.map(([glb, src, name, note]) => `<figure><img src="biomes/${t.id}/${src}" alt="${esc(name)}, five views" loading="lazy"><figcaption><strong>${esc(name)}.</strong> ${esc(note)} <button type="button" class="btn sheet-spin" data-glb="biomes/${t.id}/models/${glb}">Spin in 3D</button> <a href="biomes/${t.id}/models/${glb}" download>GLB</a></figcaption></figure>`).join('')}</div></div>` : ''}
+      <div class="sheet-strips"><div class="sheet-gallery">${t.art.models.map(([glb, src, name, note]) => `<figure><img src="biomes/${t.id}/${src}" alt="${esc(name)}, five views" loading="lazy"><figcaption><strong>${esc(name)}.</strong> ${esc(note)} <button type="button" class="btn sheet-spin" data-glb="${glb.includes('/') ? glb : `biomes/${t.id}/models/${glb}`}">Spin in 3D</button> <a href="${glb.includes('/') ? glb : `biomes/${t.id}/models/${glb}`}" download>GLB</a></figcaption></figure>`).join('')}</div></div>` : ''}
       ${t.art.views ? `<h3>Enemies: final views</h3>
       <p class="info-small">${esc(t.art.viewsNote)}</p>
       <div class="sheet-strips">${figs(t.id, t.art.views)}</div>
