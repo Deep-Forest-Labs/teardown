@@ -201,3 +201,10 @@ dialog.export button { font: 500 11px var(--mono); letter-spacing: .06em; text-t
 @media (max-width: 760px) { .sheet { padding: 16px 16px 48px } .sheet-head h1 { font-size: 32px } }
 .sheet-strips .sheet-gallery { grid-template-columns: minmax(0, 1fr); margin-bottom: 12px }
 .sheet-strips img { background: #f4f2ef }
+.sheet-viewer { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin-bottom: 12px }
+.sheet-viewer[hidden] { display: none }
+.sheet-viewer-gl canvas { display: block; width: 100%; border-radius: 3px; touch-action: none }
+.sheet-viewer-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12.5px; color: var(--muted) }
+.sheet-viewer-bar button { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; cursor: pointer }
+.sheet-viewer-bar button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold) }
+.sheet-spin { border: 0; cursor: pointer; margin-left: 4px }

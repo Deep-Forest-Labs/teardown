@@ -23,6 +23,9 @@ const addons = () => {
   return addonsP;
 };
 
+/** The loader module (GLTFLoader, MeshoptDecoder, cloneSkinned), for other pages that load a GLB by URL. */
+export const loadAddons = () => addons();
+
 const WEAK_NAME = /^(eye_|crystal_|wp_|orb_|gem_)/i;
 const JAW_NAME = /(^jaw$|_jaw$)/i;
 let index = null;
@@ -49,7 +52,7 @@ export function modelIndex() {
 /** {scene, cloneSkinned} for models/<id>.glb, or null. Loaded once per page. */
 export function loadModel(id) {
   if (!cache.has(id)) {
-    cache.set(id, modelIndex().then((s) => (s.has(id) ? addons().then(({GLTFLoader, cloneSkinned}) => new GLTFLoader().loadAsync(`${base()}${id}.glb`).then((g) => ({scene: g.scene, cloneSkinned}))) : null)).catch(() => null));
+    cache.set(id, modelIndex().then((s) => (s.has(id) ? addons().then(({GLTFLoader, MeshoptDecoder, cloneSkinned}) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${base()}${id}.glb`).then((g) => ({scene: g.scene, cloneSkinned}))) : null)).catch(() => null));
   }
   return cache.get(id);
 }

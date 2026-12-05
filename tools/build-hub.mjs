@@ -43,11 +43,10 @@ ${js}
 `;
 fs.writeFileSync(path.join(OUT, 'index.html'), page);
 fs.writeFileSync(path.join(OUT, 'index.local.html'), `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n</head>\n<body>\n${page}</body>\n</html>\n`);
-// teardown sheet images: sims/hub/biomes/<id>/*.jpg -> hub/biomes/<id>/
+// teardown sheet files: sims/hub/biomes/<id>/ (images, models/*.glb) -> hub/biomes/<id>/
 const BIOME_IMG = path.join(ROOT, 'sims/hub/biomes');
 for (const d of fs.readdirSync(BIOME_IMG, {withFileTypes: true}).filter((e) => e.isDirectory())) {
-  fs.mkdirSync(path.join(OUT, 'biomes', d.name), {recursive: true});
-  for (const f of fs.readdirSync(path.join(BIOME_IMG, d.name))) fs.copyFileSync(path.join(BIOME_IMG, d.name, f), path.join(OUT, 'biomes', d.name, f));
+  fs.cpSync(path.join(BIOME_IMG, d.name), path.join(OUT, 'biomes', d.name), {recursive: true}); // images and models/
 }
 // the GLB loader (glb.js imports it only when models/index.json lists a model): its own three, with the page's
 // scene-graph classes laid over it

@@ -71,12 +71,29 @@ export const ALTAR = {
       ['K13_boss_pads.jpg', 'Kit part K13, boss-round pad, 6 x 6 m.'],
       ['Boss_placeholder.jpg', 'Boss placeholder: mantle, eyes, tentacles.'],
     ],
+    // stage-kit meshes fitted to the whitebox parts (tripo-exports/altar-stage-kit/fitted/fit_report.md): [img, caption, verdict]
+    kitFit: [
+      ['kit-K06_altar_retopo0_overlay.jpg', 'K06 pocket floor, retopo0', 'Good. Footprint matches (IoU 0.996). The raised rim is 0.49 m, over the 0.3 m walk-up limit: check the edge.'],
+      ['kit-K13_altar_retopo2_overlay.jpg', 'K13 boss-round pad, retopo2', 'Footprint exact, 6 x 6 m, and about 29% see-through. Too deep (1.39 m, target 0.5) and the corner posts stand 0.47 m proud.'],
+      ['kit-K13_altar_retopo2_top_seethrough.jpg', 'K13 pad from above on magenta', 'Magenta inside the pad is where you see through it.'],
+      ['kit-K06_altar_retopo4_overlay.jpg', 'K06 pocket floor, retopo4', 'Fair (IoU 0.89). A round ragged disc, so the octagon corners are open. Use only if a broken rim is wanted.'],
+      ['kit-K01_altar_retopo5_overlay.jpg', 'K01 centre floor wedge, retopo5', 'Poor. A wider kite, not a 45 degree sector. Needs a new wedge from Tripo.'],
+      ['kit-K11_altar_retopo1_overlay.jpg', 'K11 high band, retopo1', 'Does not fit. A long walkway, 4.1 m deep, pokes 9.5 m past the band ends. Needs a new band flat.'],
+    ],
+    kitFitNote: 'First Tripo stage-kit meshes, fitted to the whitebox parts by rotation, one even scale and a move (cyan wireframe: the whitebox part). Two of seven fit. retopo3 and retopo6 fit no part.',
     arenaNote: 'These whitebox renders draw the bands and pads solid. The kit art must make them see-through, as the 3D stage and the plan here do.',
     enemies: [
       ['enemy-rig-passes-round4.jpg', 'Round 4 rig passes: spider, swarm tiers I to IV, wandering spawner. Painted from the Unity rigs, horns grown from the skull.'],
       ['swarm-t3-turnaround-horns.jpg', 'Swarm tier III turnaround, horn passes v2 and v3 (v3 picked: horns in the skull\'s own plating).'],
     ],
     enemiesNote: 'Earlier passes, kept for the record.',
+    // finished game models (GLB in sims/hub/biomes/altar/models/, renders beside them): [glb, render, name, note]
+    models: [
+      ['swarm-skull-t1.glb', 'model-swarm-t1.jpg', 'Swarm skull, tier I', 'v3. 3,488 tris, 7 bones, about 1 m tall. Clips: Idle_Hover, Fly_Forward, Tell, Bite, Hit, Death.'],
+      ['swarm-skull-t2.glb', 'model-swarm-t2.jpg', 'Swarm skull, tier II', 'v3. 5,474 tris, 17 bones (jaw, four horn sockets, two five-bone tails). Same six clips.'],
+      ['swarm-skull-t3.glb', 'model-swarm-t3.jpg', 'Swarm skull, tier III', 'v3. 11,302 tris, 24 bones, three skulls on one coiled tail. Same six clips.'],
+    ],
+    modelsNote: 'Rigged and animated game models from Tripo, exported for Unity (GLB, FBX and .blend in tripo-exports on the build PC). Renders show three-quarter, front, both sides and back. Spin one in 3D to play its clips.',
     viewsNote: 'Final front, right, left and back views from the Tripo canvas, in the spider and skull theme. Whole creatures only for now. Still to come: the puffer skull, both spawner tiers with separate crystals, the Bonepede II worm in parts (segments, orbs, legs), the quadruped, and the boss in parts (skull and mantle, eyes, iris plates, rim grips, idle tentacles).',
     sheets: [
       ['fv-sheet-1-swarm-spider-portal.jpg', 'Contact sheet 1: swarm tiers I to III, disc spider, portal.'],
@@ -101,6 +118,7 @@ export const ALTAR = {
     'Kit art for bands and pads: pick grate, lattice, ribs or glass, and the edge light colour.',
   ],
   log: [
+    ['2026-12-05', 'Swarm skull tiers I to III game models (v3) added, with a 3D viewer. Stage-kit fit results added.'],
     ['2026-12-04', 'Final four-view strips for nine Altar enemies added from the Tripo canvas.'],
     ['2026-12-04', 'Boss pads approved by Ops. They rise in phases: two crown pads at the start, two more at 67%, the spire pads at 34%.'],
     ['2026-12-04', 'Section started. The Altar moves from the disc to The Eight. Boss placed at the centre, pads proposed.'],

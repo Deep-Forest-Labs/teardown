@@ -3,3 +3,5 @@
 // the page's scene-graph classes laid over it (globalThis.__HUB_THREE, set by glb.js), so loaded meshes are the page's.
 export {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 export {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
+// Tripo exports are meshopt-compressed (EXT_meshopt_compression): the loader needs the decoder set.
+export {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';

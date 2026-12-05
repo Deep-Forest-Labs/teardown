@@ -20,6 +20,7 @@ import {PRINCE_FIGHT_SECONDS, spotFor, WAVES} from './waves.js';
 import {buildDesign, DEFAULT_SCALE} from './design.js';
 import {TEARDOWNS} from './biomes/index.js';
 import {sheetHtml} from './biomes/sheet.js';
+import {showModel} from './biomes/viewer.js';
 
 const q = new URLSearchParams(location.search);
 const THUMB = q.get('thumb');
@@ -75,6 +76,14 @@ const viewer = document.getElementById('viewer');
 const canvas = document.getElementById('gl');
 const iframe = document.getElementById('proto');
 const sheet = document.getElementById('sheet');
+sheet.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-glb]');
+  if (!b) return;
+  const box = document.getElementById('sheet-viewer');
+  box.hidden = false;
+  box.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  showModel(box.querySelector('.sheet-viewer-gl'), box.querySelector('.sheet-viewer-bar'), b.dataset.glb).catch((err) => (box.querySelector('.sheet-viewer-bar').textContent = `Could not load the model: ${err.message}`));
+});
 const info = document.getElementById('info');
 const labels = document.getElementById('labels');
 const stageEl = document.getElementById('stage');
