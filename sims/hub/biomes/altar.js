@@ -93,6 +93,10 @@ export const ALTAR = {
       ['swarm-skull-t2.glb', 'model-swarm-t2.jpg', 'Swarm skull, tier II', 'v3. 5,474 tris, 17 bones (jaw, four horn sockets, two five-bone tails). Same six clips.'],
       ['swarm-skull-t3.glb', 'model-swarm-t3.jpg', 'Swarm skull, tier III', 'v3. 11,302 tris, 24 bones, three skulls on one coiled tail. Same six clips.'],
       ['models/puffer.glb', 'model-puffer.jpg', 'Puffer skull', 'v2, one atlas material. 10,120 tris, 6 bones. Clips: Idle_Hover, Swim_Forward, Inflate, Deflate, Hit, Death. In the horde it swells 1.6x on the tell.'],
+      ['spider.glb', 'model-spider.jpg', 'Disc spider', 'Web bake. 11,995 tris, 42 bones. Clips: Idle, Walk, Attack, Hit, Death. Skull face front, red crystal spines on the back.'],
+      ['models/scorpion.glb', 'model-scorpion.jpg', 'Scorpion', 'Web bake, one atlas material. 15,226 tris, 41 bones. Clips: Idle, Walk, Attack, Hit, Death.'],
+      ['models/shooter.glb', 'model-shooter.jpg', 'Shooter', 'Web bake, one atlas material. 13,121 tris, 44 bones. Clips: Idle, Move, Attack, Hit, Death.'],
+      ['models/portal.glb', 'model-portal.jpg', 'Portal spawner', 'Web bake, one atlas material. 10,371 tris, static. Upright ring with six red gem weak points and floating rubble.'],
     ],
     modelsNote: 'Rigged and animated game models from Tripo, exported for Unity (GLB, FBX and .blend in tripo-exports on the build PC). Renders show three-quarter, front, both sides and back. Spin one in 3D to play its clips.',
     viewsNote: 'Final front, right, left and back views from the Tripo canvas, in the spider and skull theme. Whole creatures only for now. Still to come: both spawner tiers with separate crystals, the Bonepede II worm in parts (segments, orbs, legs), the quadruped, and the boss in parts (skull and mantle, eyes, iris plates, rim grips, idle tentacles).',
@@ -119,6 +123,7 @@ export const ALTAR = {
     'Kit art for bands and pads: pick grate, lattice, ribs or glass, and the edge light colour.',
   ],
   log: [
+    ['2026-12-05', 'Disc spider, scorpion, shooter and portal game models added.'],
     ['2026-12-05', 'Puffer skull v2 game model added.'],
     ['2026-12-05', 'Swarm skull tiers I to III game models (v3) added, with a 3D viewer. Stage-kit fit results added.'],
     ['2026-12-04', 'Final four-view strips for nine Altar enemies added from the Tripo canvas.'],
