@@ -37,17 +37,17 @@ export const ALTAR = {
       'Stationary pattern shooter on the Leviathan body (decided by Ops, 2026-12-04). It hovers over the boss anchor at the origin and fires bullet patterns from the arena boss framework. The tentacles stay as separate meshes that sway; they do not smash.',
     rows: [
       ['Body', 'Mantle about 20 m across. Underside at 8 m, crown at 18 m. Clears the high band\'s inner edge by over 20 m.'],
-      ['Weak points', 'Eight eyes on the top of the mantle, 16 to 18 m up, facing up and out. Full damage; the body takes a share.'],
-      ['Eightfold', 'Eight eyes, eight iris plates, eight rim grips: one per octagon side.'],
-      ['Tentacles', 'Eight, modelled apart from the body, idle sway only.'],
+      ['Model', 'Spread Tentacles kit v1 (Ops): a domed, pitted shell studded with red crystals over a skirt of tentacles. About 1 x 1 x 1.53 at source scale; scale it so the shell is about 20 m across.'],
+      ['Weak points', '31 red crystals on the shell, each with 100 health and an empty destroyed state (BossWeakSpot). Most sit on the dome top, so they read from above: the reason to climb.'],
+      ['Tentacles', 'Four copies of the animated tentacle mesh, 90 degrees apart, each a 193-joint rig. Sway only, no smashing. Chain and skull links on physics joints (BossRuntime).'],
       ['Portals', 'Mega portal at the boss anchor. Spawn rings stay: 16 at 40 m and 16 at 66 m, centres 33 m up. Pads must not block them.'],
     ],
     sight: [
-      ['Floor and terraces', 'Body only'],
-      ['Low band, 7.5 m', 'Body only'],
-      ['High band, 15 m', 'The near rim eyes, grazing'],
-      ['Crown pads, 21 m', 'The near eyes clearly'],
-      ['Spire pads, 27 m', 'Every eye, and the most exposed spot to the patterns'],
+      ['Floor and terraces', 'The rim crystals round the shell edge, between the tentacles (estimate from the kit views)'],
+      ['Low band, 7.5 m', 'The rim and lower side crystals'],
+      ['High band, 15 m', 'The side crystals and the near half of the dome'],
+      ['Crown pads, 21 m', 'Most of the dome top'],
+      ['Spire pads, 27 m', 'The whole dome top, the densest cluster, and the most exposed spot to the patterns'],
     ],
     pads:
       'The reason to climb. Two tiers that exist only on the boss round rise in through the fight, a few at a time, and sink when the boss dies. Off the boss round they sit below the floor. Approved by Ops on 2026-12-04. Nearest existing piece in Unity: MovingFloor, driven by the boss phase; the collision bake must cover the raised positions.',
@@ -55,7 +55,7 @@ export const ALTAR = {
     phases: [
       ['Boss appears', 'Two crown pads, NE and SW (21 m)'],
       ['Boss at 67% health', 'The other two crown pads, NW and SE (21 m)'],
-      ['Boss at 34% health', 'All four spire pads (27 m), the full view of the eyes'],
+      ['Boss at 34% health', 'All four spire pads (27 m), the full view of the dome top'],
       ['Boss dies', 'All eight sink back below the floor'],
     ],
   },
@@ -69,7 +69,7 @@ export const ALTAR = {
       ['K10_low_band.jpg', 'Kit part K10, low band flat (7.5 m).'],
       ['K11_high_band.jpg', 'Kit part K11, high band flat (15 m).'],
       ['K13_boss_pads.jpg', 'Kit part K13, boss-round pad, 6 x 6 m.'],
-      ['Boss_placeholder.jpg', 'Boss placeholder: mantle, eyes, tentacles.'],
+      ['Boss_placeholder.jpg', 'Earlier boss placeholder (superseded by the Spread Tentacles kit).'],
     ],
     // stage-kit meshes fitted to the whitebox parts (tripo-exports/altar-stage-kit/fitted/fit_report.md): [img, caption, verdict]
     kitFit: [
@@ -94,12 +94,22 @@ export const ALTAR = {
       ['swarm-skull-t3.glb', 'model-swarm-t3.jpg', 'Swarm skull, tier III', 'v3. 11,302 tris, 24 bones, three skulls on one coiled tail. Same six clips.'],
       ['models/puffer.glb', 'model-puffer.jpg', 'Puffer skull', 'v2, one atlas material. 10,120 tris, 6 bones. Clips: Idle_Hover, Swim_Forward, Inflate, Deflate, Hit, Death. In the horde it swells 1.6x on the tell.'],
       ['spider.glb', 'model-spider.jpg', 'Disc spider', 'Web bake. 11,995 tris, 42 bones. Clips: Idle, Walk, Attack, Hit, Death. Skull face front, red crystal spines on the back.'],
-      ['models/scorpion.glb', 'model-scorpion.jpg', 'Scorpion', 'Web bake, one atlas material. 15,226 tris, 41 bones. Clips: Idle, Walk, Attack, Hit, Death.'],
+      ['scorpion-v3.glb', 'model-scorpion-v3.jpg', 'Scorpion v3', 'Re-rigged: 8 leg chains, segmented tail and claws. 15,226 tris, 35 bones. Clips: Idle, Walk, Attack, Hit, Death.'],
+      ['models/scorpion.glb', 'model-scorpion.jpg', 'Scorpion (web bake, previous rig)', 'One atlas material. 15,226 tris, 41 bones. This is the one in the 3D arena for now.'],
       ['models/shooter.glb', 'model-shooter.jpg', 'Shooter', 'Web bake, one atlas material. 13,121 tris, 44 bones. Clips: Idle, Move, Attack, Hit, Death.'],
       ['models/portal.glb', 'model-portal.jpg', 'Portal spawner', 'Web bake, one atlas material. 10,371 tris, static. Upright ring with six red gem weak points and floating rubble.'],
     ],
+    // newest exports too big for the web viewer until they get a web bake: [img, caption]
+    pending: [
+      ['prev-censer-v3.jpg', 'Censer v3, re-rigged. Hooded thurible bearer with the lantern on a chain. 95 MB source GLB.'],
+      ['prev-puffer-v3.jpg', 'Puffer skull v3, re-rigged. 36 MB source GLB; the v2 web bake is in the viewer above.'],
+      ['prev-shooter-v2.jpg', 'Shooter v2. 22 MB source GLB; the v1 web bake is in the viewer above.'],
+      ['prev-scorpion-v3.jpg', 'Scorpion v3 preview from the export (also in the viewer above).'],
+    ],
+    pendingNote: 'Newest exports from tripo-exports (5 December). Censer, puffer and shooter are shown as export previews until they get a web-sized bake; then they move into the viewer.',
+    boss: [['boss-kit-views.jpg', 'Leviathan boss, Spread Tentacles kit v1: right, left, back, front, top, bottom and two three-quarter views. The red crystals are the 31 weak spots.']],
     modelsNote: 'Rigged and animated game models from Tripo, exported for Unity (GLB, FBX and .blend in tripo-exports on the build PC). Renders show three-quarter, front, both sides and back. Spin one in 3D to play its clips.',
-    viewsNote: 'Final front, right, left and back views from the Tripo canvas, in the spider and skull theme. Whole creatures only for now. Still to come: both spawner tiers with separate crystals, the Bonepede II worm in parts (segments, orbs, legs), the quadruped, and the boss in parts (skull and mantle, eyes, iris plates, rim grips, idle tentacles).',
+    viewsNote: 'Final front, right, left and back views from the Tripo canvas, in the spider and skull theme. Whole creatures only for now. Still to come: both spawner tiers with separate crystals, the Bonepede II worm in parts (segments, orbs, legs), the quadruped. The boss is in the boss section above.',
     sheets: [
       ['fv-sheet-1-swarm-spider-portal.jpg', 'Contact sheet 1: swarm tiers I to III, disc spider, portal.'],
       ['fv-sheet-2-censer-scorpion-leviathan-shooter.jpg', 'Contact sheet 2: censer, scorpion, Leviathan, shooter.'],
@@ -123,6 +133,7 @@ export const ALTAR = {
     'Kit art for bands and pads: pick grate, lattice, ribs or glass, and the edge light colour.',
   ],
   log: [
+    ['2026-12-05', 'Leviathan boss (Spread Tentacles kit) added: 31 crystal weak spots replace the 8 eyes. Scorpion v3 in the viewer; censer v3, puffer v3 and shooter v2 previews added.'],
     ['2026-12-05', 'Disc spider, scorpion, shooter and portal game models added.'],
     ['2026-12-05', 'Puffer skull v2 game model added.'],
     ['2026-12-05', 'Swarm skull tiers I to III game models (v3) added, with a 3D viewer. Stage-kit fit results added.'],

@@ -98,7 +98,7 @@ function sectionSvg() {
     ${label(spire.r + 3.6, y(spire.top) + 0.2, 'Spire pad', C.pad)}
     ${label(A_H - 0.5, y(WALL_H) - 0.8, 'Walls 32, off this cut', C.muted)}
     ${label(46, y(33) - 1.6, 'Portal rings 33', C.portal)}
-    ${label(11, y(BOSS.underside) + 1.6, 'Boss, 8 to 18 m', C.boss)}
+    ${label(11, y(BOSS.underside) + 1.6, 'Boss shell, 8 to 18 m', C.boss)}
     ${label(45.2, y(4.4) - 0.5, 'Player 1.8', C.muted)}
   </g>
 </svg>`;
@@ -123,7 +123,7 @@ export function sheetHtml(b, t) {
       <p>${esc(t.layout.by)}'s whitebox, ${esc(t.layout.where)}. ${esc(t.layout.picked)}</p>
       <div class="sheet-figs">
         <figure>${planSvg()}<figcaption>Plan, north up. Hatched blue: one-way bands. Hatched gold: boss-round pads, rising through the fight. Red dashes: pocket rims that are a fall. Teal rings: portal spawns.</figcaption></figure>
-        <figure>${sectionSvg()}<figcaption>Section from the centre to the north-east pocket, heights to scale. Red dashes: sight lines to the eyes from a spire pad and from the high band.</figcaption></figure>
+        <figure>${sectionSvg()}<figcaption>Section from the centre to the north-east pocket, heights to scale. Red dashes: sight lines to the top weak spots from a spire pad and from the high band.</figcaption></figure>
       </div>
       ${table(['Surface', 'Top (m)', 'Where', 'Getting up', 'See-through'], t.tiers)}
     </section>
@@ -137,7 +137,8 @@ export function sheetHtml(b, t) {
       <h2 id="s-boss">Boss on this layout</h2>
       <p>${esc(t.boss.summary)}</p>
       <dl class="spec sheet-spec">${t.boss.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-      <h3>Who sees the eyes</h3>
+      ${t.art.boss ? figs(t.id, t.art.boss).replace('sheet-gallery', 'sheet-gallery sheet-wide') : ''}
+      <h3>Who sees the weak spots</h3>
       ${table(['Standing on', 'Sees'], t.boss.sight)}
       <h3>Boss-round pads <span class="chip chip-game">Approved</span></h3>
       <p>${esc(t.boss.pads)}</p>
@@ -156,6 +157,9 @@ export function sheetHtml(b, t) {
       <p class="info-small">${esc(t.art.modelsNote)}</p>
       <div class="sheet-viewer" id="sheet-viewer" hidden><div class="sheet-viewer-gl"></div><div class="sheet-viewer-bar seg" role="group" aria-label="Clips"></div></div>
       <div class="sheet-strips"><div class="sheet-gallery">${t.art.models.map(([glb, src, name, note]) => `<figure><img src="biomes/${t.id}/${src}" alt="${esc(name)}, five views" loading="lazy"><figcaption><strong>${esc(name)}.</strong> ${esc(note)} <button type="button" class="btn sheet-spin" data-glb="${glb.includes('/') ? glb : `biomes/${t.id}/models/${glb}`}">Spin in 3D</button> <a href="${glb.includes('/') ? glb : `biomes/${t.id}/models/${glb}`}" download>GLB</a></figcaption></figure>`).join('')}</div></div>` : ''}
+      ${t.art.pending ? `<h3>Enemies: newest exports</h3>
+      <p class="info-small">${esc(t.art.pendingNote)}</p>
+      ${figs(t.id, t.art.pending)}` : ''}
       ${t.art.views ? `<h3>Enemies: final views</h3>
       <p class="info-small">${esc(t.art.viewsNote)}</p>
       <div class="sheet-strips">${figs(t.id, t.art.views)}</div>

@@ -208,3 +208,4 @@ dialog.export button { font: 500 11px var(--mono); letter-spacing: .06em; text-t
 .sheet-viewer-bar button { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; cursor: pointer }
 .sheet-viewer-bar button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold) }
 .sheet-spin { border: 0; cursor: pointer; margin-left: 4px }
+.sheet-wide { grid-template-columns: minmax(0, 1fr) }
