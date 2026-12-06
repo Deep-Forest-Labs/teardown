@@ -6,7 +6,7 @@ const SLUMBER = 'https://github.com/Deep-Forest-Labs/dfl-slumber/blob';
 export const ALTAR = {
   id: 'altar',
   status: 'Layout picked, boss placed, boss pads approved',
-  updated: '2026-12-04',
+  updated: '2026-12-06',
   layout: {
     name: 'The Eight',
     by: 'Rob',
@@ -87,6 +87,16 @@ export const ALTAR = {
       ['swarm-t3-turnaround-horns.jpg', 'Swarm tier III turnaround, horn passes v2 and v3 (v3 picked: horns in the skull\'s own plating).'],
     ],
     enemiesNote: 'Earlier passes, kept for the record.',
+    // Level 26 in the Unity editor with the Tripo stage kit placed (altar-stage-kit/unity_shots, pass r5): [img, caption]
+    unity: [
+      ['u26-top-down.jpg', 'Top down. The Eight with the kit placed: centre floor, eight terraces, the hall ring and four pockets. Bands and pads show as lattice with white edges.'],
+      ['u26-centre-ne.jpg', 'From the centre looking NE: terrace shoulders, the high band overhead, statues at the pocket mouths.'],
+      ['u26-east-mouth.jpg', 'East mouth: the dash slot between two terraces, the hall wall behind.'],
+      ['u26-hall-up.jpg', 'Hall, looking up at the bands. The red-edged undersides are what the critics read as debug drawing.'],
+      ['u26-pocket-ne.jpg', 'NE pocket: the dressed wall bay and the portal marker on the floor.'],
+      ['u26-wall-bay.jpg', 'Wall bay with a statue. The wall kit is the most finished part of the stage.'],
+    ],
+    unityNote: 'Latest editor shots of Level 26 (6 December, pass r5). This is the real stage in Unity, not the web stand-in. The web 3D arena on this page still uses the whitebox.',
     // finished game models (GLB in sims/hub/biomes/altar/models/, renders beside them): [glb, render, name, note]
     models: [
       ['swarm-skull-t1.glb', 'model-swarm-t1.jpg', 'Swarm skull, tier I', 'v3. 3,488 tris, 7 bones, about 1 m tall. Clips: Idle_Hover, Fly_Forward, Tell, Bite, Hit, Death.'],
@@ -121,13 +131,43 @@ export const ALTAR = {
       ['fv-leviathan-front-right-left-back.jpg', 'Leviathan, the boss body: front, right, left, back.'],
     ],
   },
+  // Blind dogfood, 2026-12-06: a bot played Level 26 and the gallery; four blind critics judged frames only.
+  dogfood: {
+    note: 'A bot played Level 26 (the new Altar art, bosspads worktree) in solo with god mode, then the boss round at quarter speed. Four critics who were not told what they were looking at judged the frames. Full report: project files, dogfood/2026-12-06-findings.md.',
+    blockers: [
+      'Level 26 does not load in the ci worktree: BossEntityFactory is registered twice when the level builds.',
+      'Spawning a Leviathan-body boss crashes in StationaryPatternBossController.ArmEyes (null eyes), from the gallery or the spawn command.',
+      'A failed level shutdown throws in SoundEventPresenter, SwarmPresenceService, CombatTallyService and BotSeatDriver.',
+    ],
+    findings: [
+      ['The camera goes inside the Leviathan and other big enemies; nothing pushes the player out.', 'Real', '3 of 4'],
+      ['The Leviathan never takes damage, so no phase change and no pad rise was seen.', 'Real for the bot: it never hit a weak spot. Check the crystals can be reached and teach the bot to aim at them.', '2 of 4'],
+      ['Enemies and the boss do not stand out from the red-brown arena.', 'Real: needs rim light, value contrast or fog separation.', '3 of 4'],
+      ['No attack telegraph reads; the boss\'s white glows read as nothing.', 'Real (no damage seen is god mode).', '4 of 4'],
+      ['The swarm pool fills (about 9,990 of 10,000) and piles into towers.', 'Partly the test: god mode and a bot that does not clear. The towers are worth a look.', '2 of 4'],
+      ['Pale blue sky leaks through and reads as a void.', 'Real: recolour or fog the sky to the palette.', 'report'],
+      ['Pale slabs, white outlines and red dashed planes read as debug drawing.', 'Real: these are the whitebox bands and the see-through pads. The see-through rule stays, so the kit look has to sell it.', 'report'],
+      ['Held gallery models look idle; the big worm clips the camera.', 'Clips may be too subtle at gallery distance.', '1 of 4'],
+      ['Crosshair nearly invisible; the red Jetpack bar reads as health; the debug panel shows in play.', 'Real (HUD).', 'report'],
+    ],
+    frames: [
+      ['df-boss-inside.jpg', 'Boss round: the camera inside the Leviathan body.'],
+      ['df-boss-glow.jpg', 'Boss round: the white glows that should be telegraphs read as holes.'],
+      ['df-boss-sky.jpg', 'Boss round: pale sky leaking past the wall top; the boss the same red-brown as the stage.'],
+      ['df-l26-swarm.jpg', 'Round 1: the Altar swarm heap against the terrace.'],
+      ['df-l26-slab.jpg', 'Round 2: a pale see-through slab across the view, read as a debug surface.'],
+      ['df-gallery-worm.jpg', 'Gallery: the long skull worm clipping the camera.'],
+    ],
+  },
   open: [
     'Which crown pair rises first: the sheet assumes NE and SW, then NW and SE.',
     'The disc spider "circles the rim". The Eight has no rim: give it the terrace edges or the pocket rims.',
     'Censer blood pools on a see-through band: decide whether pools sit on bands or only on solid floor.',
-    'Kit art for bands and pads: pick grate, lattice, ribs or glass, and the edge light colour.',
+    'Kit art for bands and pads: pick grate, lattice, ribs or glass, and the edge light colour. The dogfood critics read the current lattice and white edges as debug drawing.',
+    'Leviathan weak spots: can a player on the floor, terraces and bands actually hit the 31 crystals? The dogfood bot never did.',
   ],
   log: [
+    ['2026-12-06', 'Latest Level 26 editor shots and the blind dogfood findings added. Censer v3, puffer v3 and shooter v2 now spin in 3D.'],
     ['2026-12-05', 'Leviathan boss (Spread Tentacles kit) added: 31 crystal weak spots replace the 8 eyes. Scorpion v3 in the viewer; censer v3, puffer v3 and shooter v2 previews added.'],
     ['2026-12-05', 'Disc spider, scorpion, shooter and portal game models added.'],
     ['2026-12-05', 'Puffer skull v2 game model added.'],
