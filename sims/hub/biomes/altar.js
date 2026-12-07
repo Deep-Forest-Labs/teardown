@@ -21,7 +21,7 @@ export const ALTAR = {
   // surface, top (m), where, how you get up, see-through
   tiers: [
     ['Centre floor', '0', 'Octagon, 40 m apothem (80 m flat to flat)', 'Spawn', 'No'],
-    ['Terraces', '2.5', '40 to 54 m, split on each cardinal by a 12 m slot', 'Double jump or jetpack (plain jump ledge is 2.26 m)', 'No'],
+    ['Terraces', '2.5', '40 to 54 m, split on each cardinal by a 12 m slot', 'Terrace jump pad, double jump or jetpack (plain jump ledge is 2.26 m)', 'No'],
     ['Slots and mouths', '0', '12 m wide, parallel walls', 'Dash crosses terrace to terrace (dash gap 14.5 m)', 'Open'],
     ['Hall', '0', '54 to 70 m, inside the 32 m walls', 'Drop off a terrace', 'No'],
     ['Pockets', '0', 'Four 40 m octagons on the diagonals, centres 74 m out', 'Through the mouth; the far rim is a fall', 'No'],
@@ -31,8 +31,9 @@ export const ALTAR = {
     ['Spire pads (boss round)', '27', 'Four 6 x 6 m, cardinals, 16 m out. All at 34%', 'From a crown pad, 6 m up', 'Yes, one-way'],
   ],
   jump: {
-    note: 'Twenty launch pads (GH-579, in Level 26 since 7 December) let the base jump climb the whole stack: floor to low band, low band to high band, high band to the crown pads, and the bands to the spire pads. Each throws you on a fixed arc that peaks 1.5 m over the landing (3.5 m from low to high band, to clear the band edge) and lands 3 m or more inside the top. They are always on, with no toggle; the twelve that land on a boss pad only fire while that pad is fully up, so they cannot throw you into empty air. One pad per terrace (twelve more) is being built next.',
+    note: 'Thirty-two launch pads (GH-579, in Level 26 since 7 December) let the base jump climb the whole stack: floor to terrace, floor to low band, low band to high band, high band to the crown pads, and the bands to the spire pads. Each throws you on a fixed arc that peaks 1.5 m over the landing (3.5 m from low to high band, to clear the band edge) and lands 3 m or more inside the top. They are always on, with no toggle; the twelve that land on a boss pad only fire while that pad is fully up, so they cannot throw you into empty air.',
     rows: [
+      ['Terrace (12)', 'Centre floor, 4 m in from each terrace: one per diagonal terrace, two per cardinal pair', 'Terrace, 2.5 m', 'Always'],
       ['Floor (4)', 'Centre floor, either side of the N and S slots', 'Low band, 7.5 m', 'Always'],
       ['Low (4)', 'Low band, on the diagonals', 'High band, 15 m', 'Always'],
       ['High (4)', 'High band, on the diagonals', 'Crown pad, 21 m', 'While that crown pad is up'],
@@ -216,6 +217,7 @@ export const ALTAR = {
     'Leviathan weak spots: can a player on the floor, terraces and bands actually hit the 31 crystals? The dogfood bot never did.',
   ],
   log: [
+    ['2026-12-07', 'Twelve terrace jump pads added (32 in all).'],
     ['2026-12-07', 'Jump pads added: twenty ToTarget pads in the plan, the 3D arena (they throw you) and a table; the crown and spire ones fire only while their boss pad is up. Look rounds 10 to 12 (void, red lights) added.'],
     ['2026-12-07', 'Look polish rounds 0 to 9 added with the round 8 Level 26 shots, before/after sheets and paintover targets. The dogfood section is folded away and marked unreliable.'],
     ['2026-12-06', 'Scorpion v3.1 and disc spider v3 web models added; censer v3 and shooter v2 lose the broken Tripo normal map.'],
