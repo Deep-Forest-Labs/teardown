@@ -153,6 +153,14 @@ export function sheetHtml(b, t) {
       ${t.art.unity ? `<h3>In Unity now: Level 26</h3>
       <p class="info-small">${esc(t.art.unityNote)}</p>
       ${figs(t.id, t.art.unity)}` : ''}
+      ${t.art.look ? `<h3>Look polish: rounds</h3>
+      <p class="info-small">${esc(t.art.look.note)}</p>
+      ${table(['Round', 'Critic said', 'Change'], t.art.look.rounds)}
+      <div class="sheet-gallery sheet-wide">${figs(t.id, t.art.look.sheets).slice('<div class="sheet-gallery">'.length, -'</div>'.length)}</div>
+      <h3>Look polish: paintover targets</h3>
+      ${figs(t.id, t.art.look.paint)}
+      <h3>Look polish: still open</h3>
+      <ul>${t.art.look.gaps.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
       <h3>Arena kit and whitebox</h3>
       <p class="info-small">${esc(t.art.arenaNote)}</p>
       ${figs(t.id, t.art.arena)}
@@ -174,12 +182,15 @@ export function sheetHtml(b, t) {
 
     ${t.dogfood ? `<section class="sheet-sec" aria-labelledby="s-dog">
       <h2 id="s-dog">Playtest: blind dogfood</h2>
+      ${t.dogfood.paused ? `<p class="sheet-status">${esc(t.dogfood.paused)}</p>` : ''}
+      <details><summary>Show the run</summary>
       <p class="info-small">${esc(t.dogfood.note)}</p>
       <h3>Blockers</h3>
       <ul>${t.dogfood.blockers.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
       <h3>Findings</h3>
       <ul>${t.dogfood.findings.map(([f, v, c]) => `<li><strong>${esc(f)}</strong> ${esc(v)} <span class="info-eyebrow">${c === 'report' ? 'from the report' : `${esc(c)} critics`}</span></li>`).join('')}</ul>
       ${figs(t.id, t.dogfood.frames)}
+      </details>
     </section>` : ''}
 
     <section class="sheet-sec" aria-labelledby="s-open">

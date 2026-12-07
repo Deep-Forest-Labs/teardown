@@ -6,7 +6,7 @@ const SLUMBER = 'https://github.com/Deep-Forest-Labs/dfl-slumber/blob';
 export const ALTAR = {
   id: 'altar',
   status: 'Layout picked, boss placed, boss pads approved',
-  updated: '2026-12-06',
+  updated: '2026-12-07',
   layout: {
     name: 'The Eight',
     by: 'Rob',
@@ -87,16 +87,49 @@ export const ALTAR = {
       ['swarm-t3-turnaround-horns.jpg', 'Swarm tier III turnaround, horn passes v2 and v3 (v3 picked: horns in the skull\'s own plating).'],
     ],
     enemiesNote: 'Earlier passes, kept for the record.',
-    // Level 26 in the Unity editor with the Tripo stage kit placed (altar-stage-kit/unity_shots, pass r5): [img, caption]
+    // Level 26 in Unity after look round 8 (altar-stage-kit/paintovers/src/r8_*): [img, caption]
     unity: [
-      ['u26-top-down.jpg', 'Top down. The Eight with the kit placed: centre floor, eight terraces, the hall ring and four pockets. Bands and pads show as lattice with white edges.'],
-      ['u26-centre-ne.jpg', 'From the centre looking NE: terrace shoulders, the high band overhead, statues at the pocket mouths.'],
-      ['u26-east-mouth.jpg', 'East mouth: the dash slot between two terraces, the hall wall behind.'],
-      ['u26-hall-up.jpg', 'Hall, looking up at the bands. The red-edged undersides are what the critics read as debug drawing.'],
-      ['u26-pocket-ne.jpg', 'NE pocket: the dressed wall bay and the portal marker on the floor.'],
-      ['u26-wall-bay.jpg', 'Wall bay with a statue. The wall kit is the most finished part of the stage.'],
+      ['u26-r8-ingame0.jpg', 'In game, round 8 look: the real camera in a bot run. The orange skull swarm now stands off the darker stone.'],
+      ['u26-r8-ingame1.jpg', 'In game: a swarm wave against the terrace, red vignette from taking hits.'],
+      ['u26-r8-ingame2.jpg', 'In game: looking up past a band edge. The near-black void now replaces the pale sky.'],
+      ['u26-r8-top-down.jpg', 'Top down: The Eight with the kit, cold light shafts over the centre and the pockets.'],
+      ['u26-r8-centre-ne.jpg', 'Centre looking NE: darker, desaturated stone, deck grout lines, a cold shaft at the far pocket.'],
+      ['u26-r8-east-mouth.jpg', 'East mouth: the dash slot with a shaft over it.'],
+      ['u26-r8-hall-up.jpg', 'Hall looking up at the bands. Their white edge lines still read as debug drawing.'],
+      ['u26-r8-pocket-ne.jpg', 'NE pocket: backdrop walls close the void, a red sigil pool and a cold shaft.'],
+      ['u26-r8-wall-bay.jpg', 'Wall bay: bone pillars with cold emission on the edges.'],
     ],
-    unityNote: 'Latest editor shots of Level 26 (6 December, pass r5). This is the real stage in Unity, not the web stand-in. The web 3D arena on this page still uses the whitebox.',
+    unityNote: 'Latest Level 26 shots after look round 8 (6 December). This is the real stage in Unity, not the web stand-in; the web 3D arena on this page still uses the whitebox.',
+    // look polish loop: editor shots vs Tripo paintovers, critic then builder (altar-stage-kit/paintovers/critic_log.md)
+    look: {
+      note: 'A critic compares each round of editor shots with Tripo paintovers of the same view; a builder then changes only the look. Rob\'s colliders are untouched and no Tripo mesh is cut or decimated.',
+      rounds: [
+        ['r0', 'Pink flat sky, everything one mid red-brown, pockets open onto a void.', 'First paintovers.'],
+        ['r1', 'Pockets need walls behind; sky too bright; sigils dead.', 'Backdrop wall slabs past each pocket, sigils at pocket centres, near-black red fog.'],
+        ['r2', 'No light shafts; key light too warm.', 'Nine cold light shafts (centre, pockets, hall mouths); warm key down, cold key added.'],
+        ['r3', 'Sigils need red pools; pockets need a cold top pool.', 'Red sigil point lights, cold spot lights under the shafts.'],
+        ['r4 to r5', 'Too bright, floor too even, weak cold rim.', 'Ambient and fog darker, cold key up.'],
+        ['r6', 'Enemies blend into the red, flat floor, pale sky, shafts weak.', 'Stone darkened and desaturated (bone kept), grout lines, stronger floor normals, cold emission on bone, cold shafts.'],
+        ['r7', 'Shafts read as flat curtains; no embers.', 'Narrower shafts with bright cores, embers in the pockets, cold dust in the shafts.'],
+        ['r8', 'Bone lost its edge once darker; no light pools on the floor.', 'Cold bone emission, floor light pools, wet banded sheen on floors, and the game camera now clears to near-black instead of sky.'],
+        ['r9', 'Stone reads charcoal in game, rails peach.', 'Stone saturation up a little, bone cooled.'],
+      ],
+      sheets: [
+        ['look-r0-r5-r8.jpg', 'Per view: round 0, round 5, round 8.'],
+        ['look-r7-r8-paint.jpg', 'Per view: round 7, round 8, the paintover target.'],
+      ],
+      paint: [
+        ['po-r7-ingame.jpg', 'Paintover target, in game.'],
+        ['po-r7-centre-ne.jpg', 'Paintover target, centre looking NE.'],
+        ['po-r7-pocket-ne.jpg', 'Paintover target, NE pocket.'],
+        ['po-r7-wall-bay.jpg', 'Paintover target, wall bay.'],
+      ],
+      gaps: [
+        'Floor: still flatter and lighter than the paintovers; needs a darker, wetter floor material on the deck and terrace pieces.',
+        'Cold rim on trim and bone edges: needs rim support in the WorldLit shader (a code task); raising the light alone washes the red.',
+        'Band and pad edges: the white edge lines still read as debug drawing. They must stay see-through, so the kit look has to sell it.',
+      ],
+    },
     // finished game models (GLB in sims/hub/biomes/altar/models/, renders beside them): [glb, render, name, note]
     models: [
       ['swarm-skull-t1.glb', 'model-swarm-t1.jpg', 'Swarm skull, tier I', 'v3. 3,488 tris, 7 bones, about 1 m tall. Clips: Idle_Hover, Fly_Forward, Tell, Bite, Hit, Death.'],
@@ -134,6 +167,7 @@ export const ALTAR = {
   },
   // Blind dogfood, 2026-12-06: a bot played Level 26 and the gallery; four blind critics judged frames only.
   dogfood: {
+    paused: 'On hold (Ops, 7 December): the run was unreliable, the bot was left jumping in place. Kept for reference only.',
     note: 'A bot played Level 26 (the new Altar art, bosspads worktree) in solo with god mode, then the boss round at quarter speed. Four critics who were not told what they were looking at judged the frames. Full report: project files, dogfood/2026-12-06-findings.md.',
     blockers: [
       'Level 26 does not load in the ci worktree: BossEntityFactory is registered twice when the level builds.',
@@ -168,6 +202,7 @@ export const ALTAR = {
     'Leviathan weak spots: can a player on the floor, terraces and bands actually hit the 31 crystals? The dogfood bot never did.',
   ],
   log: [
+    ['2026-12-07', 'Look polish rounds 0 to 9 added with the round 8 Level 26 shots, before/after sheets and paintover targets. The dogfood section is folded away and marked unreliable.'],
     ['2026-12-06', 'Scorpion v3.1 and disc spider v3 web models added; censer v3 and shooter v2 lose the broken Tripo normal map.'],
     ['2026-12-06', 'Latest Level 26 editor shots and the blind dogfood findings added. Censer v3, puffer v3 and shooter v2 now spin in 3D.'],
     ['2026-12-05', 'Leviathan boss (Spread Tentacles kit) added: 31 crystal weak spots replace the 8 eyes. Scorpion v3 in the viewer; censer v3, puffer v3 and shooter v2 previews added.'],
