@@ -1,13 +1,13 @@
 // A biome's teardown sheet: one scrolling page per biome in the viewer, opened from the biome's drawer group.
 // Plan and section are drawn from the layout numbers, so they match the 3D stage.
-import {A, A_H, A_T, BOSS, BOSS_PADS, eightLayout, PORTALS, R_P, WALL_H} from './eight.js';
+import {A, A_H, A_T, BOSS, BOSS_PADS, eightLayout, JUMP_PADS, PORTALS, R_P, WALL_H} from './eight.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const pts = (poly) => poly.map(([x, y]) => `${x.toFixed(2)},${(-y).toFixed(2)}`).join(' ');
 
 const C = {
   floor: '#4b4852', floor2: '#3c3943', wall: '#8d8896', band: '#5f9fd6', pad: '#f2d34a', boss: '#c0605a', eye: '#ff4a32',
-  portal: '#5fd4c8', fall: '#c0281c', ink: '#ebe5dc', muted: '#a39cac', line: '#34303d',
+  portal: '#5fd4c8', fall: '#c0281c', jump: '#ff8a3d', ink: '#ebe5dc', muted: '#a39cac', line: '#34303d',
 };
 
 /** Top-down plan of The Eight, north up, 1 unit = 1 m. */
@@ -28,6 +28,7 @@ function planSvg() {
   <defs>
     <pattern id="hatch-band" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="${C.band}" stroke-width=".5" opacity=".55"/></pattern>
     <pattern id="hatch-pad" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2" stroke="${C.pad}" stroke-width=".45" opacity=".7"/></pattern>
+    <marker id="throw" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="${C.jump}"/></marker>
   </defs>
   ${L.pockets.map((p) => poly(p.verts, C.floor2, `stroke="${C.fall}" stroke-width=".5" stroke-dasharray="2 1.4"`)).join('')}
   ${L.hall.map((q) => poly(q, C.floor)).join('')}
@@ -38,6 +39,7 @@ function planSvg() {
   ${L.bands.map((b) => b.polys.map((q) => poly(q, 'url(#hatch-band)', `stroke="${C.band}" stroke-width=".6" fill-opacity="1"`)).join('')).join('')}
   ${L.pads.map((p) => poly(L.padQuad(p), 'url(#hatch-pad)', `stroke="${C.pad}" stroke-width=".6"`)).join('')}
   ${portals.join('')}
+  ${JUMP_PADS.map(({from: [x0, y0], to: [x1, y1], gate}) => `<line x1="${x0.toFixed(1)}" y1="${(-y0).toFixed(1)}" x2="${x1.toFixed(1)}" y2="${(-y1).toFixed(1)}" stroke="${C.jump}" stroke-width=".5" stroke-dasharray="${gate ? '1.2 1' : '0'}" marker-end="url(#throw)"/><circle cx="${x0.toFixed(1)}" cy="${(-y0).toFixed(1)}" r="1.5" fill="${C.jump}"/>`).join('')}
   <circle r="${BOSS.mantleR}" fill="${C.boss}" fill-opacity=".55" stroke="${C.boss}" stroke-width=".6"/>
   ${eyes.join('')}
   <g class="svg-labels">
@@ -122,10 +124,14 @@ export function sheetHtml(b, t) {
       <h2 id="s-layout">Layout: ${esc(t.layout.name)}</h2>
       <p>${esc(t.layout.by)}'s whitebox, ${esc(t.layout.where)}. ${esc(t.layout.picked)}</p>
       <div class="sheet-figs">
-        <figure>${planSvg()}<figcaption>Plan, north up. Hatched blue: one-way bands. Hatched gold: boss-round pads, rising through the fight. Red dashes: pocket rims that are a fall. Teal rings: portal spawns.</figcaption></figure>
+        <figure>${planSvg()}<figcaption>Plan, north up. Hatched blue: one-way bands. Hatched gold: boss-round pads, rising through the fight. Red dashes: pocket rims that are a fall. Teal rings: portal spawns. Orange dots: jump pads, with an arrow to where each throws you; dashed arrows fire only while their boss pad is up.</figcaption></figure>
         <figure>${sectionSvg()}<figcaption>Section from the centre to the north-east pocket, heights to scale. Red dashes: sight lines to the top weak spots from a spire pad and from the high band.</figcaption></figure>
       </div>
       ${table(['Surface', 'Top (m)', 'Where', 'Getting up', 'See-through'], t.tiers)}
+      ${t.jump ? `<h3>Jump pads</h3>
+      <p>${esc(t.jump.note)}</p>
+      ${table(['Pads', 'From', 'Throws to', 'Fires'], t.jump.rows)}
+      <div class="sheet-gallery sheet-wide">${t.jump.shots.map(([src, cap]) => `<figure><a href="biomes/${t.id}/${src}" target="_blank" rel="noopener"><img src="biomes/${t.id}/${src}" alt="${esc(cap)}" loading="lazy"></a><figcaption>${esc(cap)}</figcaption></figure>`).join('')}</div>` : ''}
     </section>
 
     <section class="sheet-sec sheet-rule" aria-labelledby="s-plat">

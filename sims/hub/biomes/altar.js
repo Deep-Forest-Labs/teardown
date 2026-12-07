@@ -30,6 +30,17 @@ export const ALTAR = {
     ['Crown pads (boss round)', '21', 'Four 6 x 6 m, diagonals, 24 m out. Two at the start, two at 67%', 'From the high band, 6 m up', 'Yes, one-way'],
     ['Spire pads (boss round)', '27', 'Four 6 x 6 m, cardinals, 16 m out. All at 34%', 'From a crown pad, 6 m up', 'Yes, one-way'],
   ],
+  jump: {
+    note: 'Twenty launch pads (GH-579, in Level 26 since 7 December) let the base jump climb the whole stack: floor to low band, low band to high band, high band to the crown pads, and the bands to the spire pads. Each throws you on a fixed arc that peaks 1.5 m over the landing (3.5 m from low to high band, to clear the band edge) and lands 3 m or more inside the top. They are always on, with no toggle; the twelve that land on a boss pad only fire while that pad is fully up, so they cannot throw you into empty air. One pad per terrace (twelve more) is being built next.',
+    rows: [
+      ['Floor (4)', 'Centre floor, either side of the N and S slots', 'Low band, 7.5 m', 'Always'],
+      ['Low (4)', 'Low band, on the diagonals', 'High band, 15 m', 'Always'],
+      ['High (4)', 'High band, on the diagonals', 'Crown pad, 21 m', 'While that crown pad is up'],
+      ['Spire E and W (4)', 'High band, two each side', 'Spire pad, 27 m', 'While that spire pad is up (from 34%)'],
+      ['Spire N and S (4)', 'Low band, two each side', 'Spire pad, 27 m', 'While that spire pad is up (from 34%)'],
+    ],
+    shots: [['look-jump-pads.jpg', 'Jump pads in Level 26: the floor pad, a pad on a band, and the pad art top down (bone ring, launch chevron).']],
+  },
   platforms:
     'Every platform you can stand on above the floor is drawn see-through: the bands, the boss-round pads, and any later ledge. A player jumps up through it from below and shoots through it both ways. In Unity they sit on the OneWayPlatform layer, never WorldBoth. The art reads as grate, lattice, ribs or glass with lit edges, so a tier still reads under the pixel filter.',
   boss: {
@@ -113,8 +124,11 @@ export const ALTAR = {
         ['r7', 'Shafts read as flat curtains; no embers.', 'Narrower shafts with bright cores, embers in the pockets, cold dust in the shafts.'],
         ['r8', 'Bone lost its edge once darker; no light pools on the floor.', 'Cold bone emission, floor light pools, wet banded sheen on floors, and the game camera now clears to near-black instead of sky.'],
         ['r9', 'Stone reads charcoal in game, rails peach.', 'Stone saturation up a little, bone cooled.'],
+        ['r10 to r11', 'The sky still shows behind the walls in the editor.', 'The sky sphere now renders as the level\'s near-black void colour; every art step is now a script, so the level rebuilds after a blockout change.'],
+        ['r12', 'No red focus; the centre needs a heart.', 'A red centre shaft and high red crown lights over the bands. They read faintly in the editor and are not yet checked in game.'],
       ],
       sheets: [
+        ['look-r11-r12-paint.jpg', 'Per view: round 11, round 12 (void and red lights), the paintover target.'],
         ['look-r0-r5-r8.jpg', 'Per view: round 0, round 5, round 8.'],
         ['look-r7-r8-paint.jpg', 'Per view: round 7, round 8, the paintover target.'],
       ],
@@ -202,6 +216,7 @@ export const ALTAR = {
     'Leviathan weak spots: can a player on the floor, terraces and bands actually hit the 31 crystals? The dogfood bot never did.',
   ],
   log: [
+    ['2026-12-07', 'Jump pads added: twenty ToTarget pads in the plan, the 3D arena (they throw you) and a table; the crown and spire ones fire only while their boss pad is up. Look rounds 10 to 12 (void, red lights) added.'],
     ['2026-12-07', 'Look polish rounds 0 to 9 added with the round 8 Level 26 shots, before/after sheets and paintover targets. The dogfood section is folded away and marked unreliable.'],
     ['2026-12-06', 'Scorpion v3.1 and disc spider v3 web models added; censer v3 and shooter v2 lose the broken Tripo normal map.'],
     ['2026-12-06', 'Latest Level 26 editor shots and the blind dogfood findings added. Censer v3, puffer v3 and shooter v2 now spin in 3D.'],

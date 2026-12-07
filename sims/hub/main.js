@@ -228,7 +228,7 @@ const surface = (x, z, yFrom) => {
   ray.set(new THREE.Vector3(x, yFrom, z), DOWN);
   ray.far = 400;
   const hit = ray.intersectObjects(world.floor, false)[0];
-  return hit ? {y: hit.point.y, tag: hit.object.userData.tag} : null;
+  return hit ? {y: hit.point.y, tag: hit.object.userData.tag, launch: hit.object.userData.launch} : null;
 };
 const groundY = (x, z, yFrom) => surface(x, z, yFrom)?.y ?? null;
 const V = new THREE.Vector3();

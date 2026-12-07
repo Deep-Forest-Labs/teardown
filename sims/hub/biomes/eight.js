@@ -203,3 +203,31 @@ export function eightLayout() {
     },
   };
 }
+
+/**
+ * Jump pads (GH-579, eight.py _jump_pads on claude/project-thread-238fsr, 2026-12-07): ToTarget launch pads so the
+ * base jump climbs floor -> low band -> high band -> crown pads, and the spires launch from the bands.
+ * from/to are [x, y, top] in plan metres; the flight peaks `apex` above the higher end.
+ * gate: the boss pad a pad lands on. Those launch only while that boss pad is fully up (BossPadDriver.IsUp).
+ */
+const at = (bearing, out, side) => {
+  const b = rad(bearing);
+  return [out * Math.cos(b) - side * Math.sin(b), out * Math.sin(b) + side * Math.cos(b)];
+};
+export const JUMP_PADS = (() => {
+  const LOW = 7.5;
+  const HIGH = 15;
+  const pads = [];
+  for (const [tag, sy] of [['N', 1], ['S', -1]]) {
+    for (const [side, sx] of [['E', 1], ['W', -1]]) pads.push({name: `Floor ${tag}${side}`, from: [6 * sx, 20 * sy, 0], to: [9 * sx, 30 * sy, LOW], apex: 1.5, gate: null});
+  }
+  for (const [name, bearing] of [['NE', 45], ['NW', 135], ['SW', 225], ['SE', 315]]) {
+    const toward = name === 'NE' || name === 'SW' ? 1 : -1;
+    pads.push({name: `Low ${name}`, from: [...at(bearing, 27.5, 5 * toward), LOW], to: [...at(bearing, 38, 5 * toward), HIGH], apex: 3.5, gate: null});
+    pads.push({name: `High ${name}`, from: [...at(bearing, 37, -4 * toward), HIGH], to: [...at(bearing, 24, 0), 21], apex: 1.5, gate: `Crown ${name}`});
+  }
+  for (const [name, bearing, out, top] of [['E', 0, 36, HIGH], ['W', 180, 36, HIGH], ['N', 90, 33, LOW], ['S', 270, 33, LOW]]) {
+    [4, -4].forEach((side, k) => pads.push({name: `Spire ${name}${k}`, from: [...at(bearing, out, side), top], to: [...at(bearing, 16, 0), 27], apex: 1.5, gate: `Spire ${name}`}));
+  }
+  return pads;
+})();

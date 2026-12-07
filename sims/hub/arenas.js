@@ -4,7 +4,8 @@
 // Each returns {group, update(t), spots, prince, cam}: spots are [x, y, z] stands for enemies, prince is the boss
 // anchor, cam is {target, az, el, dist}.
 import * as THREE from 'three';
-import {BOSS, eightLayout, PORTALS, SLAB, STEP, WALL_H} from './biomes/eight.js';
+import {BOSS, eightLayout, JUMP_PADS, PORTALS, SLAB, STEP, WALL_H} from './biomes/eight.js';
+const dirName = (d) => ['E', 'NE', 'N', 'NW', 'W', 'SW', 'S', 'SE'][Math.round((((d % 360) + 360) % 360) / 45) % 8];
 
 export const LEG = {
   floor: '#5d5a63',
@@ -103,6 +104,43 @@ export const ARENAS = {
       const col = tag(add(new THREE.BoxGeometry(2, p.top - SLAB, 2).translate(0, (p.top - SLAB) / 2, 0), see(LEG.lift, 0.06), [cx, 0, cz], [0, (p.theta * Math.PI) / 180, 0], false), 'nocollide');
       return {m, e, col, top: p.top, base: p.top - SLAB, rise: p.rise, y: 0};
     });
+    // jump pads (GH-579): ToTarget discs with their flight arc. The crown and spire ones fire only while their boss pad is up.
+    const padByName = Object.fromEntries((withPads ? L.pads : []).map((p, i) => [`${p.tier} ${dirName(p.theta)}`, pads[i]]));
+    const jumps = JUMP_PADS.map((j) => {
+      const [x0, y0, h0] = j.from;
+      const [x1, y1, h1] = j.to;
+      const peak = Math.max(h0, h1) + j.apex;
+      const disc = tag(add(new THREE.CylinderGeometry(1.5, 1.5, 0.2, 20), std(LEG.pad, {emissive: new THREE.Color(LEG.pad), emissiveIntensity: 0.7}), [x0, h0 + 0.1, -y0]), 'pad');
+      const gate = j.gate ? padByName[j.gate] : null;
+      disc.userData.launch = (pos, grav) => {
+        if (gate && !(gate.up)) return null;
+        const s = g.scale.x || 1;
+        const to = new THREE.Vector3(x1, h1, -y1);
+        g.localToWorld(to);
+        const top = g.position.y + peak * s;
+        const vy = Math.sqrt(2 * grav * Math.max(0.5, top - pos.y));
+        const t = vy / grav + Math.sqrt(2 * Math.max(0.1, top - to.y) / grav);
+        return {vx: (to.x - pos.x) / t, vy, vz: (to.z - pos.z) / t, t};
+      };
+      const n = 24;
+      const arc = Array.from({length: n + 1}, (_, k) => {
+        const u = k / n;
+        // a parabola through both ends that peaks at `peak`
+        const a = h0;
+        const c = peak;
+        const tPk = (() => {
+          const r0 = Math.sqrt(c - h0);
+          const r1 = Math.sqrt(c - h1);
+          return r0 / (r0 + r1);
+        })();
+        const y = u <= tPk ? c - (c - a) * ((u - tPk) / tPk) ** 2 : c - (c - h1) * ((u - tPk) / (1 - tPk)) ** 2;
+        return new THREE.Vector3(x0 + (x1 - x0) * u, y, -(y0 + (y1 - y0) * u));
+      });
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(arc), new THREE.LineDashedMaterial({color: LEG.pad, dashSize: 0.8, gapSize: 0.6, transparent: true, opacity: 0.75}));
+      line.computeLineDistances();
+      g.add(line);
+      return {disc, line, gate};
+    });
     // portal rings: 16 at 40 m and 16 at 66 m, centres at 33 m
     for (const ring of PORTALS) for (const [x, y, z] of around(ring.n, ring.r, ring.y, Math.PI / ring.n)) {
       const t = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.25, 6, 16), glow(LEG.edge, 0.7));
@@ -160,6 +198,12 @@ export const ARENAS = {
           p.col.scale.y = Math.max(0.001, (p.base + p.y) / p.base);
           p.m.visible = p.e.visible = p.col.visible = p.base + p.y > -0.5;
           p.e.material.opacity = 0.65 + 0.3 * Math.sin(t * 1.6 + p.top);
+          p.up = p.y > -0.05;
+        }
+        for (const j of jumps) {
+          const live = !j.gate || j.gate.up;
+          j.line.visible = live;
+          j.disc.material.emissiveIntensity = live ? 0.55 + 0.3 * Math.sin(t * 3) : 0.05;
         }
         boss.position.y = Math.sin(t * 0.6) * 0.25;
       },

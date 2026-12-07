@@ -79,7 +79,8 @@ export function createPlayer(parent) {
       const under = ctx.surface(S.pos.x, S.pos.z, S.pos.y + 0.5);
       const ice = under?.tag === 'ice';
       const slow = under?.tag === 'slow' ? 0.5 : 1;
-      const accel = S.grounded ? (ice ? 3 : 14) : 4;
+      S.flight = Math.max(0, (S.flight || 0) - dt);
+      const accel = S.flight > 0 ? 0 : S.grounded ? (ice ? 3 : 14) : 4;
       const tx = want.x * PLAYER.speed * slow;
       const tz = want.z * PLAYER.speed * slow;
       S.vel.x += (tx - S.vel.x) * (1 - Math.exp(-accel * dt));
@@ -112,7 +113,12 @@ export function createPlayer(parent) {
         S.vel.y = 0;
         S.grounded = true;
         S.jumps = 0;
-        if (ground.tag === 'pad') {
+        const throwTo = ground.launch && ground.launch(S.pos, PLAYER.gravity);
+        if (throwTo) {
+          S.vel.set(throwTo.vx, throwTo.vy, throwTo.vz);
+          S.flight = throwTo.t;
+          S.grounded = false;
+        } else if (ground.tag === 'pad' && !ground.launch) {
           S.vel.y = PLAYER.padPower;
           S.grounded = false;
         }
