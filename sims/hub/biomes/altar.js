@@ -31,7 +31,7 @@ export const ALTAR = {
     ['Spire pads (boss round)', '27', 'Four 6 x 6 m, cardinals, 16 m out. All at 34%', 'From a crown pad, 6 m up', 'Yes, one-way'],
   ],
   jump: {
-    note: 'Thirty-two launch pads (GH-579, in Level 26 since 7 December) let the base jump climb the whole stack: floor to terrace, floor to low band, low band to high band, high band to the crown pads, and the bands to the spire pads. Each throws you on a fixed arc that peaks 1.5 m over the landing (3.5 m from low to high band, to clear the band edge) and lands 3 m or more inside the top. They are always on, with no toggle; the twelve that land on a boss pad only fire while that pad is fully up, so they cannot throw you into empty air.',
+    note: 'Thirty-two launch pads (GH-579, in Level 26 since 7 December) let the base jump climb the whole stack: floor to terrace, floor to low band, low band to high band, high band to the crown pads, and the bands to the spire pads. Each throws you on a fixed arc that peaks 1.5 m over the landing (3.5 m from low to high band, to clear the band edge) and lands 3 m or more inside the top. They are always on, with no toggle; the twelve that land on a boss pad only fire while that pad is fully up, so they cannot throw you into empty air, and they dim while it is down. With the pads, every walkable surface can be reached from round 1.',
     rows: [
       ['Terrace (12)', 'Centre floor, 4 m in from each terrace: one per diagonal terrace, two per cardinal pair', 'Terrace, 2.5 m', 'Always'],
       ['Floor (4)', 'Centre floor, either side of the N and S slots', 'Low band, 7.5 m', 'Always'],
@@ -40,7 +40,7 @@ export const ALTAR = {
       ['Spire E and W (4)', 'High band, two each side', 'Spire pad, 27 m', 'While that spire pad is up (from 34%)'],
       ['Spire N and S (4)', 'Low band, two each side', 'Spire pad, 27 m', 'While that spire pad is up (from 34%)'],
     ],
-    shots: [['look-jump-pads.jpg', 'Jump pads in Level 26: the floor pad, a pad on a band, and the pad art top down (bone ring, launch chevron).']],
+    shots: [['u26-pad-terrace.jpg', 'A terrace pad in Level 26: always on, it throws you from the centre floor onto the middle of the terrace.'], ['look-jump-pads.jpg', 'Jump pads in Level 26: the floor pad, a pad on a band, and the pad art top down (bone ring, launch chevron).']],
   },
   platforms:
     'Every platform you can stand on above the floor is drawn see-through: the bands, the boss-round pads, and any later ledge. A player jumps up through it from below and shoots through it both ways. In Unity they sit on the OneWayPlatform layer, never WorldBoth. The art reads as grate, lattice, ribs or glass with lit edges, so a tier still reads under the pixel filter.',
